@@ -20,9 +20,9 @@ function ssr(el: React.ReactElement) {
 }
 
 test.each([
-  ["privacy", <PrivacyPage />, "Privacy Policy - zap.stream"],
-  ["delete-account", <DeleteAccountPage />, "Delete your account - zap.stream"],
-  ["tos", <TosPage />, "Terms of Service - zap.stream"],
+  ["privacy", <PrivacyPage key="privacy" />, "Privacy Policy - zap.stream"],
+  ["delete-account", <DeleteAccountPage key="delete-account" />, "Delete your account - zap.stream"],
+  ["tos", <TosPage key="tos" />, "Terms of Service - zap.stream"],
 ])("%s renders its own title and description", (_name, el, title) => {
   const r = ssr(el)
   expect(r.title).toContain(title)
