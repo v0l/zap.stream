@@ -21,13 +21,14 @@ test("following keeps follows made in other clients and the existing content", a
     ],
   } as NostrEvent
   const sent: Array<NostrEvent> = []
-  const fakeSystem = (fetched: () => Array<NostrEvent>) => ({
-    ["Fetch"]: async () => fetched(),
-    ["BroadcastEvent"]: async (ev: NostrEvent) => {
+  const fakeSystem = (fetched: () => Array<NostrEvent>) => {
+    const fetchLatest = async () => fetched()
+    const broadcast = async (ev: NostrEvent) => {
       sent.push(ev)
       return []
-    },
-  })
+    }
+    return { Fetch: fetchLatest, BroadcastEvent: broadcast }
+  }
   const system = fakeSystem(() => [remote])
   await publishFollowChange({
     system: system as never,
