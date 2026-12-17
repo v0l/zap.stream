@@ -17,7 +17,7 @@ import { useMutedPubkeys } from "@/hooks/lists"
 import { useBadgeAwards } from "@/hooks/badges"
 import { useLogin } from "@/hooks/login"
 import { formatZapAmount } from "@/number"
-import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID, WEEK } from "@/const"
+import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID, LIVE_STREAM_SCRAPS, WEEK } from "@/const"
 import { findTag, getHost, getTagValues, safeMediaUrl, uniqBy } from "@/utils"
 import { TopZappers } from "../top-zappers"
 import { Link, useNavigate } from "react-router"
@@ -29,6 +29,7 @@ import { useLegacyChatFeed } from "@/hooks/legacy-chat"
 import type { ExternalChatEvent } from "@/service/chat/types"
 import { YoutubeChatMessage } from "./youtube"
 import { KickChatMessage } from "./kick"
+import { ScrapAlert, parseScrapReceipts } from "./scrap-alert"
 
 function BadgeAward({ ev }: { ev: NostrEvent }) {
   const badge = findTag(ev, "a") ?? ""
@@ -98,6 +99,8 @@ export function LiveChat({
   }, [userEmojiPacks, channelEmojiPacks])
 
   const reactions = useEventReactions(link, feed)
+  // kind:9323 Scruple (XSL) Scrap receipts, deduped by (txid, vout)
+  const scrapReceipts = useMemo(() => parseScrapReceipts(feed), [feed])
   const legacyChat = useLegacyChatFeed({ enable: host === login?.pubkey })
   const events = useMemo(() => {
     const extra = []
@@ -287,6 +290,8 @@ export function LiveChat({
                 return <BadgeAward ev={a} key={a.id} />
               }
               case LIVE_STREAM_CHAT: {
+                // cross-posted Scrap alert (kind:9323 receipt covers it) — hide
+                if (findTag(a, "scrap-alert")) return null
                 return (
                   <ChatMessage
                     badges={(showBadges ?? true) ? awards : []}
@@ -308,6 +313,13 @@ export function LiveChat({
                 if (zap) {
                   return <ChatZap zap={zap} key={a.id} />
                 }
+                break
+              }
+              case LIVE_STREAM_SCRAPS: {
+                // (txid, vout) duplicates were already dropped in parseScrapReceipts
+                const scrap = scrapReceipts.get(a.id)
+                if (!scrap) return null
+                return <ScrapAlert receipt={scrap} key={a.id} />
               }
             }
           }
