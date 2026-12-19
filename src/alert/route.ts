@@ -1,6 +1,6 @@
-export type AlertType = "zaps" | "views" | "top-zappers" | "music"
+export type AlertType = "zaps" | "scraps" | "views" | "top-zappers" | "music"
 
-const Types: Array<AlertType> = ["zaps", "views", "top-zappers", "music"]
+const Types: Array<AlertType> = ["zaps", "scraps", "views", "top-zappers", "music"]
 
 export function parseAlertPath(pathname: string): { id: string; type: AlertType } | undefined {
   const [, root, id, type] = pathname.split("/")

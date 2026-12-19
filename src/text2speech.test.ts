@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { pickVoice } from "./text2speech"
+import { pickVoice, toTextToSpeechParams } from "./text2speech"
 
 const voice = (voiceURI: string, name: string, isDefault = false) => ({
   voiceURI,
@@ -20,4 +20,18 @@ test("the exact voice wins when it exists", () => {
 
 test("no voice configured means no speech", () => {
   expect(pickVoice([voice("a", "A", true)], null)).toBeUndefined()
+})
+
+test("the minimum amount is written under the unit the overlay tips in", () => {
+  const settings = { voiceURI: "Voice", minSats: 25_000, volume: 1 }
+  expect([...toTextToSpeechParams(settings)]).toEqual([
+    ["voiceURI", "Voice"],
+    ["minSats", "25000"],
+    ["volume", "1"],
+  ])
+  expect([...toTextToSpeechParams(settings, "minGrains")]).toEqual([
+    ["voiceURI", "Voice"],
+    ["minGrains", "25000"],
+    ["volume", "1"],
+  ])
 })

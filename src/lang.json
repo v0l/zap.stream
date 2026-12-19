@@ -140,6 +140,9 @@
   "50+/JW": {
     "defaultMessage": "Stream Key is required"
   },
+  "57j9Ek": {
+    "defaultMessage": "Scrap alert"
+  },
   "58DXVG": {
     "defaultMessage": "To get started, grab your stream key from the platform you wish to forward to."
   },
@@ -175,6 +178,9 @@
   },
   "6Z2pvJ": {
     "defaultMessage": "Stream Providers"
+  },
+  "6oP9eU": {
+    "defaultMessage": "{amount} grains"
   },
   "7+bCC1": {
     "defaultMessage": "Stream url must start with rtmp://"
@@ -411,6 +417,9 @@
   "I2AKfn": {
     "defaultMessage": "Gaming"
   },
+  "I7514o": {
+    "defaultMessage": "Incoming scrap"
+  },
   "IDqXmC": {
     "defaultMessage": "Media Server List"
   },
@@ -513,6 +522,9 @@
   "NnHu0L": {
     "defaultMessage": "Please upload at least 1 video"
   },
+  "NtFwVh": {
+    "defaultMessage": "{name} scrapped {amount}"
+  },
   "Ntjkqd": {
     "defaultMessage": "or"
   },
@@ -540,6 +552,9 @@
   "OumUwz": {
     "defaultMessage": "{m}s {ago}",
     "description": "Number of second(s) relative to now"
+  },
+  "OwK8L1": {
+    "defaultMessage": "Minimum grains"
   },
   "PDA8V2": {
     "defaultMessage": "{m}h {ago}",
@@ -793,6 +808,9 @@
   "ZHtR8c": {
     "defaultMessage": "in {category}"
   },
+  "ZJiSe/": {
+    "defaultMessage": "Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream."
+  },
   "ZRBLxT": {
     "defaultMessage": "Invoice is not for the requested amount ({amount}). Double-check before paying."
   },
@@ -895,6 +913,9 @@
   },
   "df5J6Q": {
     "defaultMessage": "Show scheduled"
+  },
+  "diji7y": {
+    "defaultMessage": "{n} grains"
   },
   "dkUMIH": {
     "defaultMessage": "Clip by {name}"
@@ -1371,5 +1392,8 @@
   },
   "zmYbCM": {
     "defaultMessage": "No balance changes yet."
+  },
+  "zohl3X": {
+    "defaultMessage": "Read scrap messages aloud"
   }
 }

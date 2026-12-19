@@ -2,7 +2,7 @@ import { NostrPrefix, dedupe, removeUndefined, sanitizeRelayUrl } from "@snort/s
 import { EventKind, type NostrEvent, NostrLink, RequestBuilder, type TaggedNostrEvent } from "@snort/system"
 import { useEventReactions, useRequestBuilder } from "@snort/system-react"
 import { type ReactNode, createContext, useContext, useMemo, useState } from "react"
-import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID, LIVE_STREAM_SCRAPS } from "@/const"
+import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID, SCRAP_RECEIPT } from "@/const"
 import { useCurrentStreamFeed } from "@/hooks/current-stream-feed"
 import { useZapGoal } from "@/hooks/goals"
 import { repliesTo, zapReceiptsFor } from "@/hooks/zaps"
@@ -79,10 +79,11 @@ export function StreamContextProvider({
     })
     if (eventLink) {
       for (const f of repliesTo(rb, [eventLink])) {
-        // LIVE_STREAM_SCRAPS (kind 9323 Scrap receipts) are coordinate-tagged,
-        // matching the same #a/#e filters as chat/zaps
-        f.kinds([LIVE_STREAM_CHAT, LIVE_STREAM_RAID, LIVE_STREAM_CLIP, LIVE_STREAM_SCRAPS]).limit(200).relay(relays)
+        f.kinds([LIVE_STREAM_CHAT, LIVE_STREAM_RAID, LIVE_STREAM_CLIP]).limit(200).relay(relays)
       }
+      // Scrap receipts are tagged to the same coordinate, but get their own
+      // filter so they never displace chat from its 200-event window
+      for (const f of repliesTo(rb, [eventLink])) f.kinds([SCRAP_RECEIPT]).limit(200).relay(relays)
       for (const f of zapReceiptsFor(rb, [eventLink])) f.relay(relays)
     } else if (link.type === NostrPrefix.PublicKey || link.type === NostrPrefix.Profile) {
       rb.withFilter()
@@ -92,7 +93,7 @@ export function StreamContextProvider({
         .relay(relays)
       rb.withFilter().kinds([EventKind.ZapReceipt]).authors([link.id]).relay(relays)
       // Scrap receipts carry the host as #p; scoped to the profile link
-      rb.withFilter().kinds([LIVE_STREAM_SCRAPS]).tag("p", [link.id]).relay(relays)
+      rb.withFilter().kinds([SCRAP_RECEIPT]).tag("p", [link.id]).limit(200).relay(relays)
     } else if (link.type === NostrPrefix.Address || link.type === NostrPrefix.Event) {
       const authorTag = event?.tags.find((t: string[]) => t[0] === "p")
       if (authorTag) {
