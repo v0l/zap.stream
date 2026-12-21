@@ -43,6 +43,10 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
   const [canCast, setCanCast] = useState(false)
   const yt = stream ? parseYouTubeUrl(stream) : undefined
   const safePoster = safeMediaUrl(poster)
+  // page sizing classes (e.g. max-h-*) belong on the controller only — the
+  // browser's fullscreen stylesheet frees the controller, but not the inner
+  // media element, so a leaked max-height would clamp fullscreen video
+  const { className, ...mediaProps } = props
 
   useEffect(() => {
     const remote = playerRef.current?.remote
@@ -85,7 +89,7 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
     if (stream === "n94") {
       return (
         <Suspense>
-          <Nip94Player {...props} link={link} />
+          <Nip94Player {...mediaProps} link={link} />
         </Suspense>
       )
     } else if (stream?.toLowerCase().endsWith(".m3u8")) {
@@ -93,7 +97,7 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
       return (
         <HlsVideo
           id={props.id}
-          className={classNames(props.className, "w-full")}
+          className="w-full"
           slot="media"
           src={stream}
           playsInline
@@ -114,7 +118,7 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
       )
     } else {
       // other video formats (e.g. mp4)
-      return <video {...props} slot="media" src={stream} playsInline={true} ref={playerRef} />
+      return <video {...mediaProps} slot="media" src={stream} playsInline={true} ref={playerRef} />
     }
   }
 
@@ -143,7 +147,7 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
 
   return (
     <MediaController
-      className={classNames(props.className, "h-inherit aspect-video w-full")}
+      className={classNames(className, "h-inherit aspect-video w-full")}
       style={
         {
           "--media-secondary-color": "color-mix(in srgb, var(--color-layer-0) 70%, transparent)",
