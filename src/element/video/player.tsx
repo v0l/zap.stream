@@ -6,11 +6,11 @@ import {
   MediaVolumeRange,
   MediaPlayButton,
   MediaMuteButton,
-  MediaFullscreenButton,
   MediaPipButton,
   MediaPlaybackRateButton,
 } from "media-chrome/react"
 import { MediaPlayerSizeButtonReact } from "@/element/video/video-size-button"
+import { FullscreenButton } from "@/element/fullscreen-button"
 import useImgProxy from "@/hooks/img-proxy"
 import { safeMediaUrl } from "@/utils"
 import { useMediaQuery } from "usehooks-ts"
@@ -57,7 +57,7 @@ export default function VideoPlayer({
         <MediaMuteButton />
         <MediaVolumeRange />
         {(showPip ?? true) && <MediaPipButton />}
-        <MediaFullscreenButton />
+        <FullscreenButton />
         {isDesktop && (showWideMode ?? true) && (
           <MediaPlayerSizeButtonReact
             onClick={() =>

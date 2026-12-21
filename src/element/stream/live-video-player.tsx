@@ -4,7 +4,6 @@ import classNames from "classnames"
 import {
   MediaControlBar,
   MediaController,
-  MediaFullscreenButton,
   MediaMuteButton,
   MediaPipButton,
   MediaPlayButton,
@@ -21,6 +20,7 @@ import HlsVideo from "hls-video-element/react"
 import type { HlsVideoElement } from "hls-video-element"
 import { StreamState } from "@/const"
 import { safeMediaUrl } from "@/utils"
+import { FullscreenButton } from "@/element/fullscreen-button"
 import { parseYouTubeUrl } from "@/youtube"
 import type { NostrLink } from "@snort/system"
 import YouTubePlayer from "./youtube-player"
@@ -167,7 +167,7 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
         {status === StreamState.Live && <MediaRenditionMenuButton />}
         <MediaPipButton />
         {canCast && <MediaCastButton />}
-        <MediaFullscreenButton />
+        <FullscreenButton />
       </MediaControlBar>
     </MediaController>
   )
