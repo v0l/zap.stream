@@ -206,6 +206,9 @@
   "9a9+ww": {
     "defaultMessage": "Title"
   },
+  "9aO4Xs": {
+    "defaultMessage": "Waiting for signer..."
+  },
   "9eN5ZL": {
     "defaultMessage": "Edit stream info"
   },
@@ -223,6 +226,9 @@
   },
   "AYIR/J": {
     "defaultMessage": "Remove Image"
+  },
+  "AdQOY8": {
+    "defaultMessage": "Bunker URL"
   },
   "Atr2p4": {
     "defaultMessage": "NSFW Content"
@@ -738,6 +744,9 @@
   "XMGfiA": {
     "defaultMessage": "Recent Clips"
   },
+  "XQe2T+": {
+    "defaultMessage": "The signer rejected the connection secret. Copy a fresh bunker URL and try again."
+  },
   "Xex6dj": {
     "defaultMessage": "About {hours} hours of {quality} streaming"
   },
@@ -848,6 +857,9 @@
   "bhsxzE": {
     "defaultMessage": "Get the zap.stream app"
   },
+  "btf2ca": {
+    "defaultMessage": "Your key stays in your signer. Log out here to disconnect it."
+  },
   "c+JYNI": {
     "defaultMessage": "No thanks"
   },
@@ -884,6 +896,9 @@
   "d5zWyh": {
     "defaultMessage": "Test voice"
   },
+  "dDgaHs": {
+    "defaultMessage": "The signer refused the connection."
+  },
   "dOQCL8": {
     "defaultMessage": "Display name"
   },
@@ -898,6 +913,9 @@
   },
   "dkUMIH": {
     "defaultMessage": "Clip by {name}"
+  },
+  "dp50uf": {
+    "defaultMessage": "Remote signer"
   },
   "dqGkI+": {
     "defaultMessage": "Video durations vary too much, are you sure each variant is the same video?"
@@ -923,6 +941,9 @@
   },
   "fF376U": {
     "defaultMessage": "Current"
+  },
+  "fcre6s": {
+    "defaultMessage": "That is not a valid bunker URL. It should start with bunker:// and include a relay."
   },
   "fdCS5/": {
     "defaultMessage": "Reload"
@@ -1051,6 +1072,9 @@
   "mVA9Km": {
     "defaultMessage": "Please login first."
   },
+  "mld+H1": {
+    "defaultMessage": "Approve the connection in your signer app (NIP-46)."
+  },
   "mnJYBQ": {
     "defaultMessage": "Voice"
   },
@@ -1132,6 +1156,9 @@
   },
   "oBLV0U": {
     "defaultMessage": "Top chatters"
+  },
+  "oFLb7G": {
+    "defaultMessage": "Use a bunker URL or scan a QR code. Your key stays in the signer."
   },
   "oHPB8Q": {
     "defaultMessage": "Zap {name}"
@@ -1227,6 +1254,12 @@
   "sjzLbX": {
     "defaultMessage": "Accept"
   },
+  "stNRqa": {
+    "defaultMessage": "bunker://..."
+  },
+  "syAmfP": {
+    "defaultMessage": "Or scan this with your signer app"
+  },
   "syEQFE": {
     "defaultMessage": "Publish"
   },
@@ -1259,6 +1292,9 @@
   },
   "uFcpyN": {
     "defaultMessage": "Satoshi"
+  },
+  "uGomCe": {
+    "defaultMessage": "Log in with a remote signer"
   },
   "uO6tWX": {
     "defaultMessage": "{n} zaps"
@@ -1319,6 +1355,9 @@
   },
   "wzWWzV": {
     "defaultMessage": "Top zappers"
+  },
+  "x4Yb1A": {
+    "defaultMessage": "The signer did not answer in time. Open your signer app and try again."
   },
   "x7PWzs": {
     "defaultMessage": "Text to speech is not available in this browser."

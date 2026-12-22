@@ -40,6 +40,8 @@ export const DAY = 24 * HOUR
 export const WEEK = 7 * DAY
 export const MONTH = 30 * DAY
 
+export const RemoteConnectRelay = "wss://relay.nsec.app"
+
 export const defaultRelays = {
   //"ws://localhost:8081": { read: true, write: true },
   "wss://relay.snort.social": { read: true, write: true },

@@ -9,6 +9,7 @@ import { Login, LoginType } from "@/login"
 import { Icon } from "./icon"
 import Logo from "./logo"
 import Copy from "./copy"
+import { RemoteLogin } from "./login-remote"
 import { type AccountResponse, NostrStreamProvider, adaptPublisher } from "@/providers"
 import { IconButton, PrimaryButton } from "./buttons"
 import { ExternalLink } from "./external-link"
@@ -23,6 +24,7 @@ enum Stage {
   Profile = 2,
   Wallet = 3,
   SaveKey = 4,
+  Remote = 5,
 }
 
 const signupSteps = [Stage.Profile, Stage.Wallet, Stage.SaveKey]
@@ -239,6 +241,18 @@ export function LoginSignup({ close }: { close: () => void }) {
   }
 
   switch (stage) {
+    case Stage.Remote: {
+      return (
+        <div className="flex flex-col gap-5">
+          <StageHeader
+            onBack={() => setStage(Stage.Start)}
+            title={<FormattedMessage defaultMessage="Log in with a remote signer" />}
+            subtitle={<FormattedMessage defaultMessage="Approve the connection in your signer app (NIP-46)." />}
+          />
+          <RemoteLogin close={close} />
+        </div>
+      )
+    }
     case Stage.Start: {
       return (
         <div className="flex flex-col gap-6">
@@ -279,6 +293,14 @@ export function LoginSignup({ close }: { close: () => void }) {
               title={<FormattedMessage defaultMessage="Private key" />}
               subtitle={<FormattedMessage defaultMessage="Paste your nsec. Less secure." />}
               onClick={() => setStage(Stage.PrivateKey)}
+            />
+            <LoginOption
+              icon="login"
+              title={<FormattedMessage defaultMessage="Remote signer" />}
+              subtitle={
+                <FormattedMessage defaultMessage="Use a bunker URL or scan a QR code. Your key stays in the signer." />
+              }
+              onClick={() => setStage(Stage.Remote)}
             />
           </div>
           {!hasNostrExtension && (
