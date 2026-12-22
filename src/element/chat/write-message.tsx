@@ -101,7 +101,7 @@ export function WriteMessage({
       ref={ref}
     >
       <Textarea
-        className="!p-0 !rounded-none"
+        className="!p-0 !rounded-none outline-none"
         emojis={emojis}
         value={chat}
         onKeyDown={onKeyDown}
