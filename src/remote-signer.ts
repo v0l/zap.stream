@@ -98,6 +98,35 @@ function classify(e: unknown, secretExpected: boolean): RemoteLoginError {
   return new RemoteLoginError("refused", text || "refused")
 }
 
+function untilUnhandledRejection(): { failed: Promise<never>; stop: () => void } {
+  let stop = () => {}
+  const failed = new Promise<never>((_, reject) => {
+    const onEvent = (e: PromiseRejectionEvent) => {
+      e.preventDefault()
+      reject(e.reason)
+    }
+    const onProcess = (reason: unknown) => reject(reason)
+    globalThis.addEventListener("unhandledrejection", onEvent)
+    const proc = typeof process !== "undefined" ? process : undefined
+    proc?.on?.("unhandledRejection", onProcess)
+    stop = () => {
+      globalThis.removeEventListener("unhandledrejection", onEvent)
+      proc?.off?.("unhandledRejection", onProcess)
+    }
+  })
+  failed.catch(() => undefined)
+  return { failed, stop }
+}
+
+async function connectSigner(signer: Nip46Signer, ms: number, signal?: AbortSignal) {
+  const guard = untilUnhandledRejection()
+  try {
+    await withTimeout(Promise.race([signer.init(), guard.failed]), ms, signal)
+  } finally {
+    guard.stop()
+  }
+}
+
 export async function loginWithRemote(
   uri: string,
   inside: PeerRecordingSigner | undefined,
@@ -120,7 +149,7 @@ export async function loginWithRemote(
   const signer = new Nip46Signer(uri.trim(), inside)
   logRemote("connect", relay, nostrConnect ? "flow=nostrconnect" : "flow=bunker")
   try {
-    await withTimeout(signer.init(), opts.timeoutMs ?? RemoteConnectTimeoutMs, opts.signal)
+    await connectSigner(signer, opts.timeoutMs ?? RemoteConnectTimeoutMs, opts.signal)
     const pubkey = await withTimeout(signer.getPubKey(), opts.timeoutMs ?? RemoteConnectTimeoutMs, opts.signal)
     const remote = knownRemote ?? inside.peer ?? pubkey
     logRemote("approved", relay)

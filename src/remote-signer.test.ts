@@ -68,11 +68,20 @@ test("nostrconnect flow logs in once the signer approves with the secret", async
   await login.signer.close()
 })
 
+async function runLogin(mode: string) {
+  const proc = Bun.spawn([process.execPath, "src/test/remote-login-run.ts", mode], { stdout: "pipe", stderr: "ignore" })
+  const out = await new Response(proc.stdout).text()
+  return JSON.parse(
+    out
+      .trim()
+      .split("\n")
+      .filter(l => l.startsWith("{"))
+      .pop() ?? "{}",
+  ).kind
+}
+
 test("a signer that refuses is reported as refused", async () => {
-  const b = bunker({ secret: "x", refuse: true })
-  const m = await fresh()
-  const err = await m.loginWithRemote(b.bunkerUrl, undefined).catch(e => e)
-  expect(err.kind).toBe("refused")
+  expect(await runLogin("refuse")).toBe("refused")
 })
 
 test("a signer that stays silent times out", async () => {
@@ -83,12 +92,7 @@ test("a signer that stays silent times out", async () => {
 })
 
 test("a wrong secret is rejected", async () => {
-  const b = bunker({ secret: "right" })
-  const m = await fresh()
-  const url = b.bunkerUrl.replace("secret=right", "secret=wrong")
-  const err = await m.loginWithRemote(url, undefined).catch(e => e)
-  expect(err.kind).not.toBe(undefined)
-  expect(err).toBeInstanceOf(m.RemoteLoginError)
+  expect(await runLogin("secret")).toBe("refused")
 })
 
 test("a malformed url is invalid", async () => {
