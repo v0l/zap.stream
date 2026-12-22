@@ -25,5 +25,5 @@ export default function MoqPlayer({ stream, id }: { stream: string; id?: string 
     }
   }, [stream, id])
 
-  return <canvas ref={canvasRef}></canvas>
+  return <canvas ref={canvasRef} slot="media"></canvas>
 }
