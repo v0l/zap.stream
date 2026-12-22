@@ -1,15 +1,24 @@
 import { ExternalStore, unwrap } from "@snort/shared"
 import { EventKind, EventPublisher, Nip7Signer, PrivateKeySigner, UserState, type UserStateObject } from "@snort/system"
+import {
+  forgetRemoteSigner,
+  type RemoteConnection,
+  type RemoteLogin,
+  adoptRemoteSigner,
+  restoreRemoteSigner,
+} from "./remote-signer"
 
 export enum LoginType {
   Nip7 = "nip7",
   PrivateKey = "private-key",
+  Nip46 = "nip46",
 }
 
 export interface LoginSession {
   type: LoginType
   pubkey: string
   privateKey?: string
+  remote?: RemoteConnection
   state?: UserState<never>
   color?: string
   wallet?: {
@@ -97,7 +106,22 @@ export class LoginStore extends ExternalStore<LoginSession | undefined> {
     this.#save()
   }
 
+  loginWithRemote(login: RemoteLogin) {
+    const remote = { url: login.url, clientKey: login.clientKey }
+    adoptRemoteSigner(login.pubkey, remote, login.signer)
+    this.#session = {
+      type: LoginType.Nip46,
+      pubkey: login.pubkey,
+      remote,
+    }
+    this.#session.state = this.#makeState()
+    this.#save()
+  }
+
   logout() {
+    if (this.#session?.type === LoginType.Nip46 && this.#session.remote) {
+      forgetRemoteSigner(this.#session.pubkey, this.#session.remote)
+    }
     const state = this.#session?.state
     if (state instanceof UserState) {
       state.off("change")
@@ -151,6 +175,11 @@ export function getSigner(session: LoginSession) {
     }
     case LoginType.PrivateKey: {
       return new PrivateKeySigner(unwrap(session.privateKey))
+    }
+    case LoginType.Nip46: {
+      if (session.remote) {
+        return restoreRemoteSigner(session.pubkey, session.remote)
+      }
     }
   }
 }

@@ -52,6 +52,16 @@ export default function AccountSettingsTab() {
               </DefaultButton>
             </div>
           )}
+          {login.remote && (
+            <div className="flex flex-col pt-4 border-t border-layer-3">
+              <span className="font-semibold">
+                <FormattedMessage defaultMessage="Remote signer" />
+              </span>
+              <span className="text-sm text-layer-4">
+                <FormattedMessage defaultMessage="Your key stays in your signer. Log out here to disconnect it." />
+              </span>
+            </div>
+          )}
         </DashboardCard>
       )}
       <DashboardCard
