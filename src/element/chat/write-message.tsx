@@ -97,7 +97,7 @@ export function WriteMessage({
 
   return (
     <div
-      className="grow flex bg-layer-2 border border-layer-3 focus-within:border-layer-4 px-3 py-2 rounded-xl items-center"
+      className="grow flex bg-layer-2 border border-layer-3 focus-within:border-signal focus-within:ring-1 focus-within:ring-signal px-3 py-2 rounded-xl items-center"
       ref={ref}
     >
       <Textarea
