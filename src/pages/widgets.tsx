@@ -8,6 +8,7 @@ import { ConnectLegacyStream } from "@/element/legacy"
 import { useCurrentStreamFeed } from "@/hooks/current-stream-feed"
 import { useLogin } from "@/hooks/login"
 import { ChatApis } from "@/service/chat/types"
+import { parseDecay } from "@/element/chat/decay"
 import { toTextToSpeechParams } from "@/text2speech"
 import { DashboardCard } from "./dashboard/card"
 import { Music } from "./widgets/music"
@@ -75,8 +76,13 @@ function ZapAlertCard({ npub, baseUrl, pubkey }: { npub: string; baseUrl: string
 
 function ChatWidgetCard({ npub, baseUrl }: { npub: string; baseUrl: string }) {
   const [badges, setBadges] = useState(true)
+  const [decay, setDecay] = useState("")
   const chatParams = new URLSearchParams()
   chatParams.set("badges", String(badges))
+  const decaySeconds = parseDecay(decay)
+  if (decaySeconds) {
+    chatParams.set("decay", String(decaySeconds))
+  }
   for (const [k, v] of Object.entries(ChatApis)) {
     const params = v.getWidgetParams()
     if (params) {
@@ -100,6 +106,10 @@ function ChatWidgetCard({ npub, baseUrl }: { npub: string; baseUrl: string }) {
           onChange={e => setBadges(e.target.checked)}
         />
         <FormattedMessage defaultMessage="Show badges" />
+      </label>
+      <label className="flex flex-wrap items-center gap-3">
+        <FormattedMessage defaultMessage="Hide messages after (seconds)" />
+        <input type="number" min={0} className="w-28" value={decay} onChange={e => setDecay(e.target.value)} />
       </label>
       <div className="flex flex-col gap-3 pt-4 border-t border-layer-3">
         <h3 className="font-sans text-sm font-semibold uppercase tracking-wide text-layer-4">

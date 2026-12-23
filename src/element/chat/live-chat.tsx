@@ -12,6 +12,7 @@ import { ChatMessage } from "./chat-message"
 import { Goal } from "../goal"
 import { BadgeInfo } from "../badge"
 import { WriteMessage } from "./write-message"
+import { useDecay } from "./decay"
 import useEmoji, { packId } from "@/hooks/emoji"
 import { useMutedPubkeys } from "@/hooks/lists"
 import { useBadgeAwards } from "@/hooks/badges"
@@ -60,7 +61,9 @@ export function LiveChat({
   autoRaid,
   showBadges,
   showHeader,
+  decay,
 }: {
+  decay?: number
   showHeader?: boolean
   canWrite?: boolean
   showTopZappers?: boolean
@@ -163,6 +166,7 @@ export function LiveChat({
       )
     })
   }, [events, login?.state?.version, hostMutedPubkeys])
+  const visibleEvents = useDecay(filteredEvents, decay)
 
   return (
     <div className={classNames("flex flex-col gap-1", className)} style={height ? { height: `${height}px` } : {}}>
@@ -211,7 +215,7 @@ export function LiveChat({
           "px-4 py-2 border-t border-layer-3": showHeader,
         })}
       >
-        {filteredEvents.map((a, i) => {
+        {visibleEvents.map((a, i) => {
           const currentDate = new Date(a.created_at * 1000).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
@@ -219,7 +223,7 @@ export function LiveChat({
           })
           const prevDate =
             i > 0
-              ? new Date(filteredEvents[i - 1].created_at * 1000).toLocaleDateString(undefined, {
+              ? new Date(visibleEvents[i - 1].created_at * 1000).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",
                   year: "numeric",
