@@ -32,18 +32,12 @@ export default function VideoPlayer({
   const { proxy } = useImgProxy()
   const poster = safeMediaUrl(ctx.video?.bestPoster()?.url)
   return (
-    <MediaController className="min-w-0 w-full" defaultStreamType="on-demand">
-      <video
-        className="max-h-[80dvh]"
-        style={{
-          aspectRatio: ar,
-        }}
-        slot="media"
-        autoPlay={true}
-        controls={false}
-        loop={loop}
-        poster={proxy(poster ?? "")}
-      >
+    <MediaController
+      className="min-w-0 w-full max-h-[80dvh]"
+      style={{ aspectRatio: ar }}
+      defaultStreamType="on-demand"
+    >
+      <video className="object-contain" slot="media" autoPlay={true} controls={false} loop={loop} poster={proxy(poster ?? "")}>
         {ctx.video?.sources().map(a => (
           <source key={a.url} src={a.url} type={a.mimeType} />
         ))}
