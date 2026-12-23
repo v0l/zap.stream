@@ -20,6 +20,8 @@ export const LIVE_STREAM_KINDS = _LIVE_STREAM_KINDS as Array<EventKind>
 export const LIVE_STREAM_CHAT = _LIVE_STREAM_CHAT as EventKind
 export const LIVE_STREAM_RAID = _LIVE_STREAM_RAID as EventKind
 export const LIVE_STREAM_CLIP = _LIVE_STREAM_CLIP as EventKind
+/** Scruple (XSL) Scrap receipt, tagged to the stream coordinate. Not in @snort/system's EventKind yet. */
+export const SCRAP_RECEIPT = 9323 as EventKind
 export const GOAL = _GOAL as EventKind
 export const VIDEO_KIND = _VIDEO_KIND as EventKind
 export const SHORTS_KIND = _SHORTS_KIND as EventKind

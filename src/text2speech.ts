@@ -6,7 +6,7 @@ interface TextToSpeechConfig {
   volume: number
 }
 
-function numberParam(q: URLSearchParams, key: string, fallback: number) {
+export function numberParam(q: URLSearchParams, key: string, fallback: number) {
   const raw = q.get(key)
   if (raw === null || raw.trim() === "") return fallback
   const n = Number(raw)
@@ -31,13 +31,20 @@ interface TextToSpeechConfigParams {
   volume: number | null
 }
 
-export function toTextToSpeechParams(config: TextToSpeechConfigParams): URLSearchParams {
+/**
+ * @param thresholdKey URL parameter that carries the minimum amount. Overlays
+ *   that tip in a unit other than sats pass their own name (e.g. `minGrains`).
+ */
+export function toTextToSpeechParams(
+  config: TextToSpeechConfigParams,
+  thresholdKey = "minSats",
+): URLSearchParams {
   const params = new URLSearchParams()
   if (config.voiceURI) {
     params.set("voiceURI", config.voiceURI)
   }
   if (config.minSats) {
-    params.set("minSats", String(config.minSats))
+    params.set(thresholdKey, String(config.minSats))
   }
   if (config.volume) {
     params.set("volume", String(config.volume))
