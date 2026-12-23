@@ -43,9 +43,6 @@ export default function LiveVideoPlayer({ title, stream, status, poster, link, .
   const [canCast, setCanCast] = useState(false)
   const yt = stream ? parseYouTubeUrl(stream) : undefined
   const safePoster = safeMediaUrl(poster)
-  // page sizing classes (e.g. max-h-*) belong on the controller only — the
-  // browser's fullscreen stylesheet frees the controller, but not the inner
-  // media element, so a leaked max-height would clamp fullscreen video
   const { className, ...mediaProps } = props
 
   useEffect(() => {

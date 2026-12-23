@@ -32,8 +32,6 @@ test("the page's sizing classes stay on the controller and off the media element
   })
   expect(controller?.className).toContain("max-h-[72dvh]")
   expect(controller?.className).toContain("aspect-video")
-  // a max-height on the inner element would survive the browser's fullscreen
-  // stylesheet (which only frees the controller) and clamp fullscreen video
   expect(media?.className ?? "").not.toContain("max-h-")
   unmount()
 })

@@ -15,7 +15,6 @@ function stubFullscreenEnabled(value: boolean) {
 
 afterEach(() => {
   delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
-  // restore the prototype getter deleted by a prior delete on the instance
   if (originalDescriptor && !("fullscreenEnabled" in Document.prototype)) {
     Object.defineProperty(Document.prototype, "fullscreenEnabled", originalDescriptor)
   }
