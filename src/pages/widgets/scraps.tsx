@@ -7,8 +7,7 @@ import { useUserProfile } from "@snort/system-react"
 
 import { useCurrentStreamFeed } from "@/hooks/current-stream-feed"
 import { useMutedPubkeys } from "@/hooks/lists"
-import { formatGrains, type ScrapReceipt, parseScrapSpeechParams, scrapExplorerUrl, useScrapReceipts } from "@/hooks/scraps"
-import { pickVoice, speak, useVoices } from "@/text2speech"
+import { formatGrains, type ScrapReceipt, scrapExplorerUrl, useScrapReceipts } from "@/hooks/scraps"
 import { getHost } from "@/event-tags"
 import { Avatar } from "@/element/avatar"
 import { getName } from "@/element/profile-name"
@@ -58,23 +57,9 @@ export function ScrapAlerts({ link }: { link: NostrLink }) {
   const mutedPubkeys = useMutedPubkeys(host, true)
   const visible = useMemo(() => alertableScraps(receipts, mutedPubkeys), [receipts, mutedPubkeys])
   const scrap = useScrapQueue(visible)
-  const { voiceURI, minGrains, volume } = useMemo(
-    () => parseScrapSpeechParams(new URLSearchParams(window.location.search)),
-    [],
-  )
-  const voices = useVoices()
-  const voice = useMemo(() => pickVoice(voices, voiceURI), [voices, voiceURI])
-  const spokenId = useRef<string>(undefined)
 
-  useEffect(() => {
-    const text = scrap?.memo ?? ""
-    if (!scrap || !voice || spokenId.current === scrap.id) return
-    spokenId.current = scrap.id
-    if (text.length > 0 && scrap.amountGrains >= minGrains) {
-      speak(voice, text, volume)
-    }
-  }, [scrap, voice, minGrains, volume])
-
+  // Kind 9323 receipts are sender-declared (unverified on-chain) and intentionally
+  // excluded from text-to-speech so arbitrary relays/senders cannot inject spoken audio.
   return (
     <div className="flex flex-col items-center p-4">
       {scrap && <ScrapAlertItem key={scrap.id} item={scrap} className="animate-[zap-alert_10s_ease-in-out_both]" />}
@@ -99,6 +84,9 @@ export function ScrapAlertItem({ item, className }: { item: ScrapReceipt; classN
           <span className="font-bold leading-none">℈</span>
           {/* ids are explicit so the item also renders under a plain IntlProvider, without the formatjs build plugin */}
           <FormattedMessage id="I7514o" defaultMessage="Incoming scrap" />
+          <span className="rounded bg-layer-3 px-1.5 py-0.5 text-[10px] font-medium text-layer-5">
+            <FormattedMessage id="mVCuSo" defaultMessage="unverified" />
+          </span>
         </span>
         <span className="font-display text-2xl font-extrabold leading-tight break-words">
           <FormattedMessage

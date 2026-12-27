@@ -51,11 +51,12 @@ function render(item: ScrapReceipt) {
   return { text, shown }
 }
 
-test("shows the sender, amount, memo and a link to the transaction", () => {
+test("shows the sender, amount, unverified label, memo and a link to the transaction", () => {
   const { text, shown } = render(scrap("s1", 0))
   // a sender with no profile is shown as the short npub
   expect(text).toContain(hexToBech32("npub", SENDER).slice(0, 12))
   expect(text).toContain("Incoming scrap")
+  expect(text).toContain("unverified")
   expect(text).toContain("scrapped 25k grains")
   expect(text).toContain("gm stream")
   expect(shown).toEqual({ href: scrapExplorerUrl(TXID), rel: "noreferrer", target: "_blank" })

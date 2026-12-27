@@ -3,7 +3,6 @@ import { type NostrEvent, type NostrLink, RequestBuilder } from "@snort/system"
 import { useRequestBuilder } from "@snort/system-react"
 
 import { LIVE_STREAM_CHAT, SCRAP_RECEIPT } from "@/const"
-import { numberParam, parseTextToSpeechParams } from "@/text2speech"
 import { repliesTo } from "./zaps"
 
 /**
@@ -124,20 +123,4 @@ export function useScrapReceipts(link?: NostrLink, leaveOpen = false) {
   const events = useRequestBuilder(sub)
 
   return useMemo(() => [...parseScrapReceipts(events ?? []).values()], [events])
-}
-
-export interface ScrapSpeechParams {
-  voiceURI: string | null
-  minGrains: number
-  volume: number
-}
-
-/** Overlay URL params for the Scrap alert: `voiceURI` and `volume` as for zaps, plus `minGrains`. */
-export function parseScrapSpeechParams(q: URLSearchParams): ScrapSpeechParams {
-  const tts = parseTextToSpeechParams(q)
-  return {
-    voiceURI: tts.voiceURI,
-    minGrains: numberParam(q, "minGrains", SCRAP_DUST_FLOOR_GRAINS),
-    volume: tts.volume,
-  }
 }

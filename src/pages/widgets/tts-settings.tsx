@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { FormattedMessage, useIntl } from "react-intl"
 
 import { DefaultButton } from "@/element/buttons"
@@ -16,16 +16,11 @@ export function TtsSettingsForm({
   onChange,
   testText,
   setTestText,
-  readAloudLabel,
-  minimumLabel,
 }: {
   value: TtsSettings
   onChange: (v: TtsSettings) => void
   testText: string
   setTestText: (s: string) => void
-  /** Overrides for alerts whose unit is not sats; defaults match the zap alert. */
-  readAloudLabel?: ReactNode
-  minimumLabel?: ReactNode
 }) {
   const { formatMessage, formatDisplayName } = useIntl()
   const [enabled, setEnabled] = useState(value.voice !== null)
@@ -55,7 +50,7 @@ export function TtsSettingsForm({
             if (!ev.target.checked) onChange({ ...value, voice: null })
           }}
         />
-        {readAloudLabel ?? <FormattedMessage defaultMessage="Read zap messages aloud" />}
+        <FormattedMessage defaultMessage="Read zap messages aloud" />
       </label>
       {enabled && (
         <>
@@ -79,7 +74,7 @@ export function TtsSettingsForm({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm text-layer-4">
-                {minimumLabel ?? <FormattedMessage defaultMessage="Minimum sats" />}
+                <FormattedMessage defaultMessage="Minimum sats" />
               </span>
               <input
                 type="number"

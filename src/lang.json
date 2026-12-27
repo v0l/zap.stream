@@ -432,6 +432,9 @@
   "ISZvaZ": {
     "defaultMessage": "Show badges"
   },
+  "IdH/s/": {
+    "defaultMessage": "Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream. Amounts are sender-declared (unverified on-chain) and kept out of text to speech."
+  },
   "IuFETn": {
     "defaultMessage": "Duration"
   },
@@ -552,9 +555,6 @@
   "OumUwz": {
     "defaultMessage": "{m}s {ago}",
     "description": "Number of second(s) relative to now"
-  },
-  "OwK8L1": {
-    "defaultMessage": "Minimum grains"
   },
   "PDA8V2": {
     "defaultMessage": "{m}h {ago}",
@@ -807,9 +807,6 @@
   },
   "ZHtR8c": {
     "defaultMessage": "in {category}"
-  },
-  "ZJiSe/": {
-    "defaultMessage": "Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream."
   },
   "ZRBLxT": {
     "defaultMessage": "Invoice is not for the requested amount ({amount}). Double-check before paying."
@@ -1071,6 +1068,9 @@
   },
   "mVA9Km": {
     "defaultMessage": "Please login first."
+  },
+  "mVCuSo": {
+    "defaultMessage": "unverified"
   },
   "mnJYBQ": {
     "defaultMessage": "Voice"
@@ -1392,8 +1392,5 @@
   },
   "zmYbCM": {
     "defaultMessage": "No balance changes yet."
-  },
-  "zohl3X": {
-    "defaultMessage": "Read scrap messages aloud"
   }
 }

@@ -7,7 +7,6 @@ import {
   isScrapCrossPost,
   parseScrapReceipt,
   parseScrapReceipts,
-  parseScrapSpeechParams,
   scrapsRequest,
 } from "./scraps"
 
@@ -160,20 +159,4 @@ test("scrap receipts are requested for the stream coordinate from every relay", 
 
 test("no stream means no request", () => {
   expect(scrapsRequest().buildRaw()).toEqual([])
-})
-
-test("speech settings are read in grains and default to the dust floor", () => {
-  expect(parseScrapSpeechParams(new URLSearchParams(""))).toEqual({
-    voiceURI: null,
-    minGrains: SCRAP_DUST_FLOOR_GRAINS,
-    volume: 1,
-  })
-  expect(parseScrapSpeechParams(new URLSearchParams("?voiceURI=Voice&minGrains=25000&volume=0.5"))).toEqual({
-    voiceURI: "Voice",
-    minGrains: 25000,
-    volume: 0.5,
-  })
-  // a zap overlay's minSats carries over when the URL is reused; it does not apply to grains
-  expect(parseScrapSpeechParams(new URLSearchParams("?minSats=100")).minGrains).toBe(SCRAP_DUST_FLOOR_GRAINS)
-  expect(parseScrapSpeechParams(new URLSearchParams("?minGrains=abc")).minGrains).toBe(SCRAP_DUST_FLOOR_GRAINS)
 })

@@ -26,16 +26,24 @@ export function ScrapAlert({ receipt, className }: ScrapAlertProps) {
     >
       <div className="flex gap-2 items-center justify-between">
         <Profile pubkey={receipt.senderPubkey} className="min-w-0 truncate" />
-        <a
-          href={scrapExplorerUrl(receipt.txid)}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-1 text-primary font-semibold tabular-nums shrink-0 hover:underline"
-          title={receipt.txid}
-        >
-          <span className="font-bold">℈</span>
-          <FormattedMessage defaultMessage="{amount} grains" values={{ amount: formatGrains(receipt.amountGrains) }} />
-        </a>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            className="rounded bg-layer-3 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-layer-5"
+            title="Sender-declared kind:9323 receipt; not verified on-chain"
+          >
+            <FormattedMessage defaultMessage="unverified" />
+          </span>
+          <a
+            href={scrapExplorerUrl(receipt.txid)}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-primary font-semibold tabular-nums hover:underline"
+            title={receipt.txid}
+          >
+            <span className="font-bold">℈</span>
+            <FormattedMessage defaultMessage="{amount} grains" values={{ amount: formatGrains(receipt.amountGrains) }} />
+          </a>
+        </div>
       </div>
       {receipt.memo && (
         <div className="text-sm text-layer-5 mt-1">

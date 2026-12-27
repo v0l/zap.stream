@@ -9,7 +9,6 @@ import { useCurrentStreamFeed } from "@/hooks/current-stream-feed"
 import { useLogin } from "@/hooks/login"
 import { ChatApis } from "@/service/chat/types"
 import { toTextToSpeechParams } from "@/text2speech"
-import { SCRAP_DUST_FLOOR_GRAINS } from "@/hooks/scraps"
 import { DashboardCard } from "./dashboard/card"
 import { Music } from "./widgets/music"
 import { ScrapAlertItem } from "./widgets/scraps"
@@ -76,28 +75,12 @@ function ZapAlertCard({ npub, baseUrl, pubkey }: { npub: string; baseUrl: string
 }
 
 function ScrapAlertCard({ npub, baseUrl, pubkey }: { npub: string; baseUrl: string; pubkey?: string }) {
-  const [testText, setTestText] = useState("")
-  // the form's amount field holds grains here; the overlay URL carries it as minGrains
-  const [tts, setTts] = useState<TtsSettings>({ voice: null, minSats: String(SCRAP_DUST_FLOOR_GRAINS), volume: 1 })
-
-  const query = useMemo(() => {
-    const params = toTextToSpeechParams(
-      {
-        voiceURI: tts.voice,
-        minSats: tts.voice ? Number(tts.minSats) : null,
-        volume: tts.volume,
-      },
-      "minGrains",
-    ).toString()
-    return params.length > 0 ? `?${params}` : ""
-  }, [tts])
-
   return (
     <DashboardCard title={<FormattedMessage defaultMessage="Scrap alert" />}>
       <p className="text-sm text-layer-5">
-        <FormattedMessage defaultMessage="Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream." />
+        <FormattedMessage defaultMessage="Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream. Amounts are sender-declared (unverified on-chain) and kept out of text to speech." />
       </p>
-      <CopyField value={`${baseUrl}/alert/${npub}/scraps${query}`} showEnd={true} />
+      <CopyField value={`${baseUrl}/alert/${npub}/scraps`} showEnd={true} />
       <WidgetPreview>
         <ScrapAlertItem
           item={{
@@ -107,23 +90,10 @@ function ScrapAlertCard({ npub, baseUrl, pubkey }: { npub: string; baseUrl: stri
             amountGrains: 25_000,
             txid: "0".repeat(64),
             vout: 0,
-            memo: testText,
+            memo: "",
           }}
         />
       </WidgetPreview>
-      <div className="flex flex-col gap-3 pt-4 border-t border-layer-3">
-        <h3 className="font-sans text-sm font-semibold uppercase tracking-wide text-layer-4">
-          <FormattedMessage defaultMessage="Text to speech" />
-        </h3>
-        <TtsSettingsForm
-          value={tts}
-          onChange={setTts}
-          testText={testText}
-          setTestText={setTestText}
-          readAloudLabel={<FormattedMessage defaultMessage="Read scrap messages aloud" />}
-          minimumLabel={<FormattedMessage defaultMessage="Minimum grains" />}
-        />
-      </div>
     </DashboardCard>
   )
 }

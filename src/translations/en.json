@@ -143,6 +143,7 @@
   "IHq0Pe": "Go live",
   "IJDKz3": "Zap amount in {currency}",
   "ISZvaZ": "Show badges",
+  "IdH/s/": "Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream. Amounts are sender-declared (unverified on-chain) and kept out of text to speech.",
   "IuFETn": "Duration",
   "IvjoDS": "Connected",
   "J+dIsA": "Subscriptions",
@@ -183,7 +184,6 @@
   "Ol546K": "Your zap.stream chat, merged with any accounts you link below.",
   "OnllN2": "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
   "OumUwz": "{m}s {ago}",
-  "OwK8L1": "Minimum grains",
   "PDA8V2": "{m}h {ago}",
   "PDtJJ/": "{rate} sats/{unit}",
   "PEg2ZC": "Provider Endpoint Costs",
@@ -267,7 +267,6 @@
   "YyXVHf": "Clear Draft",
   "Z9UYjq": "No clips yet.",
   "ZHtR8c": "in {category}",
-  "ZJiSe/": "Pops up for 10 seconds each time someone sends a Scruple (XSL) scrap to your stream.",
   "ZRBLxT": "Invoice is not for the requested amount ({amount}). Double-check before paying.",
   "Zfr//4": "No duration provided, please try another upload server.",
   "ZkBzwK": "Amount is outside the range this provider accepts ({min}–{max} sats).",
@@ -354,6 +353,7 @@
   "lZpRMR": "Check here if this stream contains nudity or pornographic content.",
   "mLMKyf": "Warning",
   "mVA9Km": "Please login first.",
+  "mVCuSo": "unverified",
   "mnJYBQ": "Voice",
   "mrwfXX": "Shares",
   "n0cU4E": "Recommend",
@@ -459,6 +459,5 @@
   "zLzRxM": "Viewer count",
   "zQvVDJ": "All",
   "zSYDJP": "I have my own stream host",
-  "zmYbCM": "No balance changes yet.",
-  "zohl3X": "Read scrap messages aloud"
+  "zmYbCM": "No balance changes yet."
 }
