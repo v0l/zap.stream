@@ -75,9 +75,6 @@ export async function publishListChange(opts: {
   } as NostrEvent
   unsigned.id = EventExt.createId(unsigned)
   const signed = await opts.signer.sign(unsigned)
-  for (const ev of opts.publishFirst ?? []) {
-    await opts.system.BroadcastEvent(ev)
-  }
-  await opts.system.BroadcastEvent(signed)
+  await Promise.all([...(opts.publishFirst ?? []), signed].map(ev => opts.system.BroadcastEvent(ev)))
   return { status: "published", event: signed }
 }

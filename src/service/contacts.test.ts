@@ -6,10 +6,10 @@ import {
   NostrSystem,
   PrivateKeySigner,
   type NostrEvent,
-  type ReqFilter,
   type RequestBuilder,
 } from "@snort/system"
 import { publishFollowChange } from "./contacts"
+import { localRelay } from "@/test/local-relay"
 
 const outside = "b".repeat(64)
 const target = "c".repeat(64)
@@ -188,32 +188,6 @@ test("a list on a connected relay that the outbox model skips is found", async (
     ],
   ])
 })
-
-function localRelay(events: Array<NostrEvent>) {
-  const received: Array<NostrEvent> = []
-  const server = Bun.serve({
-    hostname: "127.0.0.1",
-    port: 0,
-    fetch: (req, srv) => (srv.upgrade(req, { data: undefined }) ? undefined : new Response("{}")),
-    websocket: {
-      message(ws, raw) {
-        const [type, second, ...filters] = JSON.parse(String(raw))
-        if (type === "EVENT") {
-          received.push(second)
-          ws.send(JSON.stringify(["OK", second.id, true, ""]))
-        }
-        if (type !== "REQ") return
-        for (const ev of events) {
-          if ((filters as Array<ReqFilter>).some(f => f.kinds?.includes(ev.kind) && f.authors?.includes(ev.pubkey))) {
-            ws.send(JSON.stringify(["EVENT", second, ev]))
-          }
-        }
-        ws.send(JSON.stringify(["EOSE", second]))
-      },
-    },
-  })
-  return { url: `ws://127.0.0.1:${server.port}/`, received, stop: () => server.stop(true) }
-}
 
 test("a NostrSystem finds a list that is only on the user's write relay", async () => {
   const { signer, pubkey } = countingSigner()
