@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test"
-import { EventKind, PrivateKeySigner, type NostrEvent, type RequestBuilder } from "@snort/system"
+import {
+  EventExt,
+  EventKind,
+  MetadataRelays,
+  NostrSystem,
+  PrivateKeySigner,
+  type NostrEvent,
+  type ReqFilter,
+  type RequestBuilder,
+} from "@snort/system"
 import { publishFollowChange } from "./contacts"
 
 const outside = "b".repeat(64)
@@ -179,6 +188,60 @@ test("a list on a connected relay that the outbox model skips is found", async (
     ],
   ])
 })
+
+function localRelay(events: Array<NostrEvent>) {
+  const received: Array<NostrEvent> = []
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: (req, srv) => (srv.upgrade(req, { data: undefined }) ? undefined : new Response("{}")),
+    websocket: {
+      message(ws, raw) {
+        const [type, second, ...filters] = JSON.parse(String(raw))
+        if (type === "EVENT") {
+          received.push(second)
+          ws.send(JSON.stringify(["OK", second.id, true, ""]))
+        }
+        if (type !== "REQ") return
+        for (const ev of events) {
+          if ((filters as Array<ReqFilter>).some(f => f.kinds?.includes(ev.kind) && f.authors?.includes(ev.pubkey))) {
+            ws.send(JSON.stringify(["EVENT", second, ev]))
+          }
+        }
+        ws.send(JSON.stringify(["EOSE", second]))
+      },
+    },
+  })
+  return { url: `ws://127.0.0.1:${server.port}/`, received, stop: () => server.stop(true) }
+}
+
+test("a NostrSystem finds a list that is only on the user's write relay", async () => {
+  const { signer, pubkey } = countingSigner()
+  const signed = (kind: EventKind, tags: Array<Array<string>>) => {
+    const ev = { id: "", sig: "", pubkey, kind, created_at: 1000, content: "", tags } as NostrEvent
+    ev.id = EventExt.createId(ev)
+    return signer.sign(ev)
+  }
+  const write = localRelay([await signed(EventKind.ContactList, [["p", outside]])])
+  const connected = localRelay([await signed(EventKind.Relays, [["r", write.url, "write"]])])
+  const publicMetadataRelays = MetadataRelays.splice(0, MetadataRelays.length, connected.url)
+  const system = new NostrSystem({ disableSyncModule: true })
+  try {
+    await system.ConnectToRelay(connected.url, { read: true, write: true })
+    await publishFollowChange({ system, signer, pubkey, target, follow: true })
+    expect(connected.received.map(e => e.tags)).toEqual([
+      [
+        ["p", outside],
+        ["p", target],
+      ],
+    ])
+  } finally {
+    for (const [url] of system.pool) system.pool.disconnect(url)
+    MetadataRelays.splice(0, MetadataRelays.length, ...publicMetadataRelays)
+    write.stop()
+    connected.stop()
+  }
+}, 10_000)
 
 test("a list that only lives on a NIP-65 write relay is found", async () => {
   const { signer, pubkey } = countingSigner()
