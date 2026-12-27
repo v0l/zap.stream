@@ -1,22 +1,21 @@
-import { useContext, useState } from "react"
-import { removeUndefined, unwrap } from "@snort/shared"
+import { useState } from "react"
+import { unwrap } from "@snort/shared"
 import { NostrLink, type TaggedNostrEvent } from "@snort/system"
-import { SnortContext } from "@snort/system-react"
 import { Icon } from "../icon"
 import { useLogin } from "@/hooks/login"
-import { CARD, USER_CARDS } from "@/const"
+import { CARD } from "@/const"
 import Modal from "../modal"
 import type { NewCard } from "."
 import { CardDialog } from "./new-card"
+import { useCardList } from "./use-card-list"
 
 interface AddCardProps {
   cards: TaggedNostrEvent[]
 }
 
 export function AddCard({ cards }: AddCardProps) {
-  const system = useContext(SnortContext)
   const login = useLogin()
-  const tags = removeUndefined(cards.map(a => NostrLink.fromEvent(a).toEventTag()))
+  const { publish, confirmNewList } = useCardList(cards)
   const [open, setOpen] = useState(false)
 
   async function createCard({ title, image, link, content }: NewCard) {
@@ -36,36 +35,30 @@ export function AddCard({ cards }: AddCardProps) {
         }
         return eb
       })
-      const userCardsEv = await pub.generic(eb => {
-        eb.kind(USER_CARDS).content("")
-        tags.forEach(a => {
-          eb.tag(a)
-        })
-        eb.tag(unwrap(NostrLink.fromEvent(ev).toEventTag()))
-        return eb
+      const cardTag = unwrap(NostrLink.fromEvent(ev).toEventTag())
+      await publish({
+        change: tags => [...tags, cardTag],
+        publishFirst: [ev],
+        onPublished: () => setOpen(false),
       })
-
-      console.debug(ev)
-      console.debug(userCardsEv)
-
-      await system.BroadcastEvent(ev)
-      await system.BroadcastEvent(userCardsEv)
-      setOpen(false)
     }
   }
 
   return (
-    <button
-      type="button"
-      className="flex flex-col items-center justify-center bg-layer-1 rounded-xl gap-4 p-2 cursor-pointer"
-      onClick={() => setOpen(true)}
-    >
-      <Icon name="plus" />
+    <>
+      <button
+        type="button"
+        className="flex flex-col items-center justify-center bg-layer-1 rounded-xl gap-4 p-2 cursor-pointer"
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="plus" />
+      </button>
       {open && (
         <Modal id="add-card" onClose={() => setOpen(false)}>
           <CardDialog onSave={createCard} onCancel={() => setOpen(false)} />
         </Modal>
       )}
-    </button>
+      {confirmNewList}
+    </>
   )
 }

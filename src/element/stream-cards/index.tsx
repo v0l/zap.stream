@@ -18,7 +18,7 @@ export interface CardType {
 export type NewCard = Omit<CardType, "identifier">
 
 export interface CardItem {
-  identifier: string
+  address: string
 }
 
 interface StreamCardsProps {

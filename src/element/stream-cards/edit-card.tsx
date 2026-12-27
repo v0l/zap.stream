@@ -1,7 +1,6 @@
-import { CARD, USER_CARDS } from "@/const"
+import { CARD } from "@/const"
 import { useLogin } from "@/hooks/login"
-import { removeUndefined } from "@snort/shared"
-import { type TaggedNostrEvent, NostrLink } from "@snort/system"
+import type { TaggedNostrEvent } from "@snort/system"
 import { SnortContext } from "@snort/system-react"
 import { useContext, useState } from "react"
 import { useIntl, FormattedMessage } from "react-intl"
@@ -9,18 +8,19 @@ import { DefaultButton } from "../buttons"
 import Modal from "../modal"
 import { CardDialog } from "./new-card"
 import type { CardType } from "."
+import { useCardList } from "./use-card-list"
 
 interface EditCardProps {
   card: CardType
+  address: string
   cards: TaggedNostrEvent[]
 }
 
-export function EditCard({ card, cards }: EditCardProps) {
+export function EditCard({ card, address, cards }: EditCardProps) {
   const system = useContext(SnortContext)
   const login = useLogin()
   const [open, setOpen] = useState(false)
-  const identifier = card.identifier
-  const tags = removeUndefined(cards.map(a => NostrLink.fromEvent(a).toEventTag()))
+  const { publish, confirmNewList } = useCardList(cards)
   const { formatMessage } = useIntl()
 
   async function editCard({ title, image, link, content }: CardType) {
@@ -46,21 +46,10 @@ export function EditCard({ card, cards }: EditCardProps) {
   }
 
   async function onCancel() {
-    const pub = login?.publisher()
-    if (pub) {
-      const newTags = tags.filter(t => !t[1].endsWith(`:${identifier}`))
-      const userCardsEv = await pub.generic(eb => {
-        eb.kind(USER_CARDS).content("")
-        for (const tag of newTags) {
-          eb.tag(tag)
-        }
-        return eb
-      })
-
-      console.debug(userCardsEv)
-      await system.BroadcastEvent(userCardsEv)
-      setOpen(false)
-    }
+    await publish({
+      change: tags => tags.filter(t => !(t[0] === "a" && t[1] === address)),
+      onPublished: () => setOpen(false),
+    })
   }
 
   return (
@@ -80,6 +69,7 @@ export function EditCard({ card, cards }: EditCardProps) {
           />
         </Modal>
       )}
+      {confirmNewList}
     </>
   )
 }
