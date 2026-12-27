@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { EventKind, PrivateKeySigner, type NostrEvent } from "@snort/system"
+import { EventKind, PrivateKeySigner, type NostrEvent, type RequestBuilder } from "@snort/system"
 import { publishFollowChange } from "./contacts"
 
 const outside = "b".repeat(64)
@@ -27,7 +27,7 @@ test("following keeps follows made in other clients and the existing content", a
       sent.push(ev)
       return []
     }
-    return { Fetch: fetchLatest, BroadcastEvent: broadcast }
+    return { pool: new Map(), Fetch: fetchLatest, BroadcastEvent: broadcast }
   }
   const system = fakeSystem(() => [remote])
   await publishFollowChange({
@@ -57,5 +57,153 @@ test("following keeps follows made in other clients and the existing content", a
   expect(sent[1].tags).toEqual([
     ["p", outside, "wss://hint", "petname"],
     ["t", "kept"],
+  ])
+})
+
+function relayWorld(events: Array<{ relay?: string; ev: Partial<NostrEvent> }>, connected: Array<string> = []) {
+  const sent: Array<NostrEvent> = []
+  const queryIds: Array<string> = []
+  const fetch = async (rb: RequestBuilder) => {
+    queryIds.push(rb.id)
+    const filters = rb.buildRaw()
+    const answeredFirst = filters.filter(f => !f.relays)
+    return (answeredFirst.length ? answeredFirst : filters).flatMap(f =>
+      events
+        .filter(e => (e.relay ? f.relays?.includes(e.relay) : !f.relays))
+        .map(e => e.ev)
+        .filter(e => f.kinds?.some(k => k === e.kind) && f.authors?.some(a => a === e.pubkey)),
+    )
+  }
+  const broadcast = async (ev: NostrEvent) => {
+    sent.push(ev)
+    return []
+  }
+  const pool = new Map(connected.map(url => [url, { ephemeral: false, settings: { read: true, write: true } }]))
+  const system = { pool, Fetch: fetch, BroadcastEvent: broadcast }
+  return { system: system as never, sent, queryIds }
+}
+
+function countingSigner() {
+  const signer = new PrivateKeySigner("1".repeat(64))
+  const sign = signer.sign.bind(signer)
+  const count = { signed: 0 }
+  signer.sign = ev => {
+    count.signed++
+    return sign(ev)
+  }
+  return { signer, pubkey: signer.getPubKey(), count }
+}
+
+for (const [name, follow, fallbackFollows, createIfMissing] of [
+  ["follow without a fallback", true, undefined, false],
+  ["follow with an empty fallback", true, [], false],
+  ["unfollow", false, [], false],
+  ["confirmed unfollow", false, [], true],
+] as const) {
+  test(`${name} publishes nothing when no follow list is found`, async () => {
+    const { signer, pubkey, count } = countingSigner()
+    const world = relayWorld([])
+    const result = await publishFollowChange({
+      system: world.system,
+      signer,
+      pubkey,
+      target,
+      follow,
+      fallbackFollows: fallbackFollows ? [...fallbackFollows] : undefined,
+      createIfMissing,
+    })
+    expect(result).toEqual({ status: "no-list" })
+    expect(count.signed).toBe(0)
+    expect(world.sent).toEqual([])
+  })
+}
+
+test("a confirmed follow without a list creates one with only that follow", async () => {
+  const { signer, pubkey } = countingSigner()
+  const world = relayWorld([])
+  const opts = { system: world.system, signer, pubkey, target, follow: true }
+  await publishFollowChange(opts)
+  await publishFollowChange({ ...opts, createIfMissing: true })
+  expect(world.sent.map(e => e.tags)).toEqual([[["p", target]]])
+  expect(new Set(world.queryIds).size).toBe(world.queryIds.length)
+})
+
+test("a failed relay read publishes nothing", async () => {
+  const { signer, pubkey, count } = countingSigner()
+  const fetch = async () => {
+    throw new Error("EOSE never received")
+  }
+  const broadcast = async () => []
+  const system = { pool: new Map(), Fetch: fetch, BroadcastEvent: broadcast }
+  const result = await publishFollowChange({ system: system as never, signer, pubkey, target, follow: true })
+  expect(result).toEqual({ status: "no-list" })
+  expect(count.signed).toBe(0)
+})
+
+test("a login state fallback with entries is kept", async () => {
+  const { signer, pubkey } = countingSigner()
+  const world = relayWorld([])
+  await publishFollowChange({
+    system: world.system,
+    signer,
+    pubkey,
+    target,
+    follow: true,
+    fallbackFollows: [outside],
+  })
+  expect(world.sent.map(e => e.tags)).toEqual([
+    [
+      ["p", outside],
+      ["p", target],
+    ],
+  ])
+})
+
+test("a list on a connected relay that the outbox model skips is found", async () => {
+  const { signer, pubkey } = countingSigner()
+  const world = relayWorld(
+    [
+      { ev: { kind: EventKind.Relays, pubkey, created_at: 10, tags: [["r", "wss://mine.example/"]] } },
+      {
+        relay: "wss://connected.example/",
+        ev: { kind: EventKind.ContactList, pubkey, created_at: 1000, content: "", tags: [["p", outside]] },
+      },
+    ],
+    ["wss://connected.example/"],
+  )
+  await publishFollowChange({ system: world.system, signer, pubkey, target, follow: true })
+  expect(world.sent.map(e => e.tags)).toEqual([
+    [
+      ["p", outside],
+      ["p", target],
+    ],
+  ])
+})
+
+test("a list that only lives on a NIP-65 write relay is found", async () => {
+  const { signer, pubkey } = countingSigner()
+  const world = relayWorld([
+    {
+      ev: {
+        kind: EventKind.Relays,
+        pubkey,
+        created_at: 10,
+        tags: [
+          ["r", "wss://mine.example/", "write"],
+          ["r", "wss://inbox.example/", "read"],
+        ],
+      },
+    },
+    {
+      relay: "wss://mine.example/",
+      ev: { kind: EventKind.ContactList, pubkey, created_at: 1000, content: "", tags: [["p", outside]] },
+    },
+  ])
+  await publishFollowChange({ system: world.system, signer, pubkey, target, follow: true })
+  expect(world.sent.map(e => e.tags)).toEqual([
+    [
+      ["p", outside],
+      ["p", target],
+    ],
   ])
 })

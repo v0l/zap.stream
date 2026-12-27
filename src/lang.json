@@ -113,6 +113,9 @@
   "3yk8fB": {
     "defaultMessage": "Wallet"
   },
+  "45425G": {
+    "defaultMessage": "Create list"
+  },
   "47FYwb": {
     "defaultMessage": "Cancel"
   },
@@ -767,6 +770,9 @@
   },
   "Y0DXJb": {
     "defaultMessage": "Recording URL"
+  },
+  "Y5J7i0": {
+    "defaultMessage": "No follow list found on your relays. Create a new one with just this follow?"
   },
   "YBElNe": {
     "defaultMessage": "Live for"
