@@ -1,20 +1,10 @@
 import "@/test/dom"
-import { afterAll, expect, mock, test } from "bun:test"
-import { Fragment, type ReactNode, act } from "react"
+import { expect, test } from "bun:test"
+import { act } from "react"
 import { createRoot } from "react-dom/client"
-import * as reactIntlModule from "react-intl"
+import { stubReactIntl } from "@/test/intl"
 
-const reactIntlReal = { ...reactIntlModule }
-
-function FormattedMessage({ defaultMessage, values }: { defaultMessage: string; values?: Record<string, ReactNode> }) {
-  return defaultMessage
-    .split(/(\{\w+\})/)
-    .map(part => <Fragment key={part}>{part.startsWith("{") ? values?.[part.slice(1, -1)] : part}</Fragment>)
-}
-
-mock.module("react-intl", () => ({ FormattedMessage }))
-
-afterAll(() => mock.module("react-intl", () => reactIntlReal))
+stubReactIntl()
 
 const { ZapAlertItem } = await import("./zaps")
 import type { ParsedZap, SystemInterface } from "@snort/system"

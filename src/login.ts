@@ -1,5 +1,14 @@
 import { ExternalStore, unwrap } from "@snort/shared"
-import { EventKind, EventPublisher, Nip7Signer, PrivateKeySigner, UserState, type UserStateObject } from "@snort/system"
+import {
+  EventKind,
+  EventPublisher,
+  Nip7Signer,
+  NostrLink,
+  PrivateKeySigner,
+  type ToNostrEventTag,
+  UserState,
+  type UserStateObject,
+} from "@snort/system"
 import {
   forgetRemoteSigner,
   type RemoteConnection,
@@ -20,6 +29,7 @@ export interface LoginSession {
   privateKey?: string
   remote?: RemoteConnection
   state?: UserState<never>
+  published?: Partial<Record<EventKind, Array<Array<string>>>>
   color?: string
   wallet?: {
     type: number
@@ -79,6 +89,7 @@ export class LoginStore extends ExternalStore<LoginSession | undefined> {
       )
       ret.checkIsStandardList(EventKind.StorageServerList)
       ret.checkIsStandardList(EventKind.MuteList)
+      ret.checkIsStandardList(EventKind.BlossomServerList)
       ret.on("change", () => {
         this.#save()
       })
@@ -135,6 +146,12 @@ export class LoginStore extends ExternalStore<LoginSession | undefined> {
     return this.#session ? { ...this.#session } : undefined
   }
 
+  setPublishedList(pubkey: string, kind: EventKind, entries: Array<Array<string>>) {
+    if (this.#session?.pubkey !== pubkey) return
+    this.#session.published = { ...this.#session.published, [kind]: entries }
+    this.#save()
+  }
+
   setColor(color: string) {
     if (!this.#session) return
     this.#session.color = color
@@ -150,6 +167,7 @@ export class LoginStore extends ExternalStore<LoginSession | undefined> {
   #save() {
     if (this.#session) {
       const ses = { ...this.#session } as Record<string, unknown>
+      delete ses.published
       if (this.#session.state instanceof UserState) {
         ses.state = this.#session.state.serialize()
       }
@@ -159,6 +177,19 @@ export class LoginStore extends ExternalStore<LoginSession | undefined> {
     }
     this.notifyChange()
   }
+}
+
+export function getList(session: LoginSession | undefined, kind: EventKind): Array<ToNostrEventTag> {
+  const published = session?.published?.[kind]
+  if (published) return NostrLink.fromAllTags(published)
+  if (kind === EventKind.MuteList) return session?.state?.muted ?? []
+  return session?.state?.getList(kind) ?? []
+}
+
+export function getFollows(session: LoginSession | undefined) {
+  const published = session?.published?.[EventKind.ContactList]
+  if (published) return published.filter(t => t[0] === "p").map(t => t[1])
+  return session?.state?.follows ?? []
 }
 
 export function getPublisher(session: LoginSession) {

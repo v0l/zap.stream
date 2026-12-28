@@ -50,7 +50,7 @@ export function ChatMessage({
   const ref = useRef<HTMLDivElement>(null)
   const emojiRef = useRef<HTMLDivElement>(null)
   const link = useMemo(() => NostrLink.fromEvent(ev), [ev.id])
-  const { mute } = useMute(ev.pubkey)
+  const { mute, dialog: muteDialog } = useMute(ev.pubkey)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [zapping, setZapping] = useState(false)
   const login = useLogin()
@@ -185,6 +185,7 @@ export function ChatMessage({
           onZapping={() => setZapping(true)}
           showMuteButton={shouldShowMuteButton}
         />
+        {muteDialog}
         {zapping && zapTarget && (
           <Modal id="send-zaps" onClose={() => setZapping(false)}>
             <SendZaps

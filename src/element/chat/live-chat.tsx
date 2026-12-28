@@ -19,6 +19,7 @@ import { useBadgeAwards } from "@/hooks/badges"
 import { useLogin } from "@/hooks/login"
 import { formatZapAmount } from "@/number"
 import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID, WEEK } from "@/const"
+import { getList } from "@/login"
 import { findTag, getHost, getTagValues, safeMediaUrl, uniqBy } from "@/utils"
 import { TopZappers } from "../top-zappers"
 import { Link, useNavigate } from "react-router"
@@ -158,14 +159,13 @@ export function LiveChat({
   }, [adjustLayout])
 
   const filteredEvents = useMemo(() => {
+    const muted = getList(login, EventKind.MuteList)
     return events.filter(e => {
       if (!e.pubkey) return true // injected content
       const author = NostrLink.publicKey(e.pubkey)
-      return (
-        !(login?.state?.muted.some(a => a.equals(author)) ?? false) && !hostMutedPubkeys.some(a => a.equals(author))
-      )
+      return !muted.some(a => a.equals(author)) && !hostMutedPubkeys.some(a => a.equals(author))
     })
-  }, [events, login?.state?.version, hostMutedPubkeys])
+  }, [events, login, hostMutedPubkeys])
   const visibleEvents = useDecay(filteredEvents, decay)
 
   return (

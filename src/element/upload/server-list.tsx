@@ -54,6 +54,7 @@ export function ServerList() {
             </PrimaryButton>
           </div>
         ))}
+      {servers.dialog}
     </div>
   )
 }
