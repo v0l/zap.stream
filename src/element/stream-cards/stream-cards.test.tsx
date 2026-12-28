@@ -3,8 +3,6 @@ import { afterAll, afterEach, expect, mock, test } from "bun:test"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import * as reactIntl from "react-intl"
-import { DndProvider } from "react-dnd"
-import { HTML5Backend } from "react-dnd-html5-backend"
 import { PrivateKeySigner, type NostrEvent, type RequestBuilder } from "@snort/system"
 import { SnortContext } from "@snort/system-react"
 import * as cardsHook from "@/hooks/cards"
@@ -20,7 +18,7 @@ mock.module("react-intl", () => ({
   FormattedMessage: message,
   useIntl: () => ({ formatMessage: message }),
 }))
-const { StreamCardEditor } = await import("./stream-card-editor")
+const { StreamCards } = await import(".")
 
 const key = "1".repeat(64)
 const pubkey = new PrivateKeySigner(key).getPubKey()
@@ -39,6 +37,7 @@ const list = (...d: Array<string>) =>
     tags: listTags(...d),
   }) as NostrEvent
 
+const globalReal = (globalThis as { global?: unknown }).global
 let unmount = () => {}
 afterEach(() => {
   unmount()
@@ -68,6 +67,7 @@ async function click(el: Element | undefined | null) {
 }
 
 async function openEditor(onRelay: Array<NostrEvent>, shown: Array<NostrEvent>) {
+  Object.assign(globalThis, { global: {} })
   Login.loginWithPrivateKey(key)
   loaded = shown
   const sent: Array<NostrEvent> = []
@@ -85,15 +85,14 @@ async function openEditor(onRelay: Array<NostrEvent>, shown: Array<NostrEvent>) 
   await act(async () => {
     root.render(
       <SnortContext.Provider value={system as never}>
-        <DndProvider backend={HTML5Backend}>
-          <StreamCardEditor pubkey={pubkey} />
-        </DndProvider>
+        <StreamCards host={pubkey} />
       </SnortContext.Provider>,
     )
   })
   unmount = () => {
     act(() => root.unmount())
     document.body.innerHTML = ""
+    Object.assign(globalThis, { global: globalReal })
     unmount = () => {}
   }
   await click(host.querySelector(".text-xl svg"))
@@ -166,6 +165,7 @@ test("deleting a card with no list found publishes nothing", async () => {
   const { sent } = await openEditor([], [card("a")])
   await deleteFirstCard()
   expect(sent).toEqual([])
+  expect(buttons("Create list")).toHaveLength(1)
 })
 
 test("reordering cards keeps cards that have not loaded", async () => {
@@ -178,6 +178,7 @@ test("reordering cards with no list found publishes nothing", async () => {
   const { sent, host } = await openEditor([], [card("a"), card("b")])
   await dragFirstOntoSecond(host)
   expect(sent).toEqual([])
+  expect(buttons("Create list")).toHaveLength(1)
 })
 
 test("confirming a delete with no list found publishes the shown cards without it", async () => {

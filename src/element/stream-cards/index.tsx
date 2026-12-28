@@ -41,7 +41,7 @@ export function StreamCards({ host }: StreamCardsProps) {
   const login = useLogin()
   const canEdit = login?.pubkey === host
   return (
-    <DndProvider backend={HTML5Backend}>
+    <DndProvider backend={HTML5Backend} context={globalThis.window}>
       {canEdit ? <StreamCardEditor pubkey={login.pubkey} /> : <ReadOnlyStreamCards host={host} />}
     </DndProvider>
   )
