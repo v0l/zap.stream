@@ -372,6 +372,9 @@
   "GeVkBw": {
     "defaultMessage": "Put this in OBS once. The key is reusable for every episode of {title}."
   },
+  "GgOrYu": {
+    "defaultMessage": "No list found on your relays. Create a new one with just this entry?"
+  },
   "GhceVt": {
     "defaultMessage": "Click your picture to upload a new one."
   },
@@ -1083,6 +1086,9 @@
   },
   "mVA9Km": {
     "defaultMessage": "Please login first."
+  },
+  "mdPS2A": {
+    "defaultMessage": "Your list could not be updated, so nothing was changed."
   },
   "mld+H1": {
     "defaultMessage": "Approve the connection in your signer app (NIP-46)."

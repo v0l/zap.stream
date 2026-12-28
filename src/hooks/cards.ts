@@ -4,11 +4,13 @@ import { RequestBuilder, type TaggedNostrEvent } from "@snort/system"
 import { useRequestBuilder } from "@snort/system-react"
 
 import { CARD, USER_CARDS } from "@/const"
-import { latestEvent } from "@/service/replaceable"
 import { findTag } from "@/utils"
 
 export function latestCardTags(userCards: Array<Pick<TaggedNostrEvent, "created_at" | "tags">>): string[][] {
-  const latest = latestEvent(userCards)
+  const latest = userCards.reduce<(typeof userCards)[number] | undefined>(
+    (best, ev) => (!best || ev.created_at > best.created_at ? ev : best),
+    undefined,
+  )
   return latest?.tags.filter(t => t.at(0) === "a" && t.at(1)?.startsWith(`${CARD}:`)) ?? []
 }
 

@@ -20,7 +20,7 @@ export function EditCard({ card, address, cards }: EditCardProps) {
   const system = useContext(SnortContext)
   const login = useLogin()
   const [open, setOpen] = useState(false)
-  const { publish, confirmNewList } = useCardList(cards)
+  const { change, dialog } = useCardList(cards)
   const { formatMessage } = useIntl()
 
   async function editCard({ title, image, link, content }: CardType) {
@@ -46,8 +46,7 @@ export function EditCard({ card, address, cards }: EditCardProps) {
   }
 
   async function onCancel() {
-    await publish({
-      change: tags => tags.filter(t => !(t[0] === "a" && t[1] === address)),
+    await change(tags => tags.filter(t => !(t[0] === "a" && t[1] === address)), {
       onPublished: () => setOpen(false),
     })
   }
@@ -69,7 +68,7 @@ export function EditCard({ card, address, cards }: EditCardProps) {
           />
         </Modal>
       )}
-      {confirmNewList}
+      {dialog}
     </>
   )
 }

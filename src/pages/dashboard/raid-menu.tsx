@@ -5,9 +5,10 @@ import { FormattedMessage } from "react-intl"
 import { Profile } from "../../element/profile"
 import { useLogin } from "@/hooks/login"
 import { useContext, useState } from "react"
-import { LinkScope, Nip10, NostrLink, parseNostrLink } from "@snort/system"
+import { LinkScope, Nip10, NostrLink, parseNostrLink, EventKind } from "@snort/system"
 import { SnortContext } from "@snort/system-react"
 import { LIVE_STREAM_RAID } from "@/const"
+import { getList } from "@/login"
 import { DefaultButton } from "../../element/buttons"
 import { useSortedStreams } from "@/hooks/useLiveStreams"
 
@@ -20,7 +21,7 @@ export function DashboardRaidMenu({ link, onClose }: { link: NostrLink; onClose:
   const [msg, setMsg] = useState("")
 
   const livePubkeys = dedupe(live.map(a => getHost(a))).filter(
-    a => !login?.state?.muted.some(b => b.equals(NostrLink.publicKey(a))),
+    a => !getList(login, EventKind.MuteList).some(b => b.equals(NostrLink.publicKey(a))),
   )
 
   async function raid() {

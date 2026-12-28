@@ -1,7 +1,8 @@
+import { EventKind } from "@snort/system"
 import { useMemo, useSyncExternalStore } from "react"
 import { mutedPubkeys } from "./muted-pubkeys"
 
-import { getPublisher, getSigner, Login, type LoginSession } from "@/login"
+import { getFollows, getList, getPublisher, getSigner, Login, type LoginSession } from "@/login"
 
 export function useLogin() {
   const session = useSyncExternalStore(
@@ -28,10 +29,10 @@ export function useLogin() {
 
 export function useFollows() {
   const login = useLogin()
-  return useMemo(() => new Set(login?.state?.follows ?? []), [login])
+  return useMemo(() => new Set(getFollows(login)), [login])
 }
 
 export function useMutedPubkeys() {
   const login = useLogin()
-  return useMemo(() => mutedPubkeys(login?.state?.muted ?? []), [login])
+  return useMemo(() => mutedPubkeys(getList(login, EventKind.MuteList)), [login])
 }

@@ -13,7 +13,7 @@ interface CardProps {
   cards: TaggedNostrEvent[]
 }
 export function Card({ canEdit, ev, cards }: CardProps) {
-  const { publish, confirmNewList } = useCardList(cards)
+  const { change, dialog } = useCardList(cards)
   const address = unwrap(NostrLink.fromEvent(ev).toEventTag())[1]
   const evCard = {
     title: findTag(ev, "title") || findTag(ev, "subject"),
@@ -55,17 +55,15 @@ export function Card({ canEdit, ev, cards }: CardProps) {
         if (dragged === address) {
           return
         }
-        publish({
-          change: tags => {
-            const from = tags.find(t => t[0] === "a" && t[1] === dragged)
-            const to = tags.find(t => t[0] === "a" && t[1] === address)
-            if (!from || !to) return tags
-            return tags.map(t => (t === to ? from : t === from ? to : t))
-          },
+        change(tags => {
+          const from = tags.find(t => t[0] === "a" && t[1] === dragged)
+          const to = tags.find(t => t[0] === "a" && t[1] === address)
+          if (!from || !to) return tags
+          return tags.map(t => (t === to ? from : t === from ? to : t))
         })
       },
     }),
-    [canEdit, address, publish],
+    [canEdit, address, change],
   )
 
   const card = (
@@ -89,7 +87,7 @@ export function Card({ canEdit, ev, cards }: CardProps) {
           {card}
           <EditCard card={evCard} address={address} cards={cards} />
         </div>
-        {confirmNewList}
+        {dialog}
       </>
     )
   }

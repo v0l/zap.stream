@@ -1,18 +1,14 @@
 import { expect, test } from "bun:test"
-import {
-  EventExt,
-  EventKind,
-  MetadataRelays,
-  NostrSystem,
-  PrivateKeySigner,
-  type NostrEvent,
-  type RequestBuilder,
-} from "@snort/system"
+import { EventKind, PrivateKeySigner, type NostrEvent, type RequestBuilder } from "@snort/system"
+import { localRelay, localSystem, signedEvent } from "@/test/relay"
 import { publishFollowChange } from "./contacts"
-import { localRelay } from "@/test/local-relay"
 
 const outside = "b".repeat(64)
 const target = "c".repeat(64)
+
+function writeOnlyPool() {
+  return new Map([["wss://out.example/", { ephemeral: false, settings: { read: false, write: true } }]])
+}
 
 test("following keeps follows made in other clients and the existing content", async () => {
   const signer = new PrivateKeySigner("1".repeat(64))
@@ -32,11 +28,11 @@ test("following keeps follows made in other clients and the existing content", a
   const sent: Array<NostrEvent> = []
   const fakeSystem = (fetched: () => Array<NostrEvent>) => {
     const fetchLatest = async () => fetched()
-    const broadcast = async (ev: NostrEvent) => {
+    const write = async (_: string, ev: NostrEvent) => {
       sent.push(ev)
-      return []
+      return { ok: true }
     }
-    return { pool: new Map(), Fetch: fetchLatest, BroadcastEvent: broadcast }
+    return { pool: writeOnlyPool(), Fetch: fetchLatest, WriteOnceToRelay: write }
   }
   const system = fakeSystem(() => [remote])
   await publishFollowChange({
@@ -83,12 +79,15 @@ function relayWorld(events: Array<{ relay?: string; ev: Partial<NostrEvent> }>, 
         .filter(e => f.kinds?.some(k => k === e.kind) && f.authors?.some(a => a === e.pubkey)),
     )
   }
-  const broadcast = async (ev: NostrEvent) => {
-    sent.push(ev)
-    return []
+  const write = async (_: string, ev: NostrEvent) => {
+    if (!sent.includes(ev)) sent.push(ev)
+    return { ok: true }
   }
-  const pool = new Map(connected.map(url => [url, { ephemeral: false, settings: { read: true, write: true } }]))
-  const system = { pool, Fetch: fetch, BroadcastEvent: broadcast }
+  const pool = new Map([
+    ...writeOnlyPool(),
+    ...connected.map(url => [url, { ephemeral: false, settings: { read: true, write: true } }] as const),
+  ])
+  const system = { pool, Fetch: fetch, WriteOnceToRelay: write }
   return { system: system as never, sent, queryIds }
 }
 
@@ -142,10 +141,10 @@ test("a failed relay read publishes nothing", async () => {
   const fetch = async () => {
     throw new Error("EOSE never received")
   }
-  const broadcast = async () => []
-  const system = { pool: new Map(), Fetch: fetch, BroadcastEvent: broadcast }
+  const write = async () => ({ ok: true })
+  const system = { pool: new Map(), Fetch: fetch, WriteOnceToRelay: write }
   const result = await publishFollowChange({ system: system as never, signer, pubkey, target, follow: true })
-  expect(result).toEqual({ status: "no-list" })
+  expect(result).toEqual({ status: "unreadable" })
   expect(count.signed).toBe(0)
 })
 
@@ -191,29 +190,21 @@ test("a list on a connected relay that the outbox model skips is found", async (
 
 test("a NostrSystem finds a list that is only on the user's write relay", async () => {
   const { signer, pubkey } = countingSigner()
-  const signed = (kind: EventKind, tags: Array<Array<string>>) => {
-    const ev = { id: "", sig: "", pubkey, kind, created_at: 1000, content: "", tags } as NostrEvent
-    ev.id = EventExt.createId(ev)
-    return signer.sign(ev)
-  }
-  const write = localRelay([await signed(EventKind.ContactList, [["p", outside]])])
-  const connected = localRelay([await signed(EventKind.Relays, [["r", write.url, "write"]])])
-  const publicMetadataRelays = MetadataRelays.splice(0, MetadataRelays.length, connected.url)
-  const system = new NostrSystem({ disableSyncModule: true })
+  const write = localRelay([await signedEvent(signer, EventKind.ContactList, [["p", outside]])])
+  const { system, relay, close } = await localSystem([
+    await signedEvent(signer, EventKind.Relays, [["r", write.url, "write"]]),
+  ])
   try {
-    await system.ConnectToRelay(connected.url, { read: true, write: true })
     await publishFollowChange({ system, signer, pubkey, target, follow: true })
-    expect(connected.received.map(e => e.tags)).toEqual([
-      [
-        ["p", outside],
-        ["p", target],
-      ],
-    ])
+    const tags = [
+      ["p", outside],
+      ["p", target],
+    ]
+    expect(write.received.map(e => e.tags)).toEqual([tags])
+    expect(relay.received.map(e => e.tags)).toEqual([tags])
   } finally {
-    for (const [url] of system.pool) system.pool.disconnect(url)
-    MetadataRelays.splice(0, MetadataRelays.length, ...publicMetadataRelays)
     write.stop()
-    connected.stop()
+    close()
   }
 }, 10_000)
 

@@ -15,7 +15,7 @@ interface AddCardProps {
 
 export function AddCard({ cards }: AddCardProps) {
   const login = useLogin()
-  const { publish, confirmNewList } = useCardList(cards)
+  const { change, dialog } = useCardList(cards)
   const [open, setOpen] = useState(false)
 
   async function createCard({ title, image, link, content }: NewCard) {
@@ -36,11 +36,7 @@ export function AddCard({ cards }: AddCardProps) {
         return eb
       })
       const cardTag = unwrap(NostrLink.fromEvent(ev).toEventTag())
-      await publish({
-        change: tags => [...tags, cardTag],
-        publishFirst: [ev],
-        onPublished: () => setOpen(false),
-      })
+      await change(tags => [...tags, cardTag], { publishFirst: [ev], onPublished: () => setOpen(false) })
     }
   }
 
@@ -58,7 +54,7 @@ export function AddCard({ cards }: AddCardProps) {
           <CardDialog onSave={createCard} onCancel={() => setOpen(false)} />
         </Modal>
       )}
-      {confirmNewList}
+      {dialog}
     </>
   )
 }

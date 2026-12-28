@@ -1,7 +1,11 @@
 import { EventKind, UnknownTag } from "@snort/system"
-import { useLogin } from "./login"
-import { removeUndefined, sanitizeRelayUrl } from "@snort/shared"
 import { useMemo } from "react"
+import { removeUndefined, sanitizeRelayUrl } from "@snort/shared"
+
+import { newListPrompt, useListChange } from "@/element/list-change"
+import { getList } from "@/login"
+import { publishListChange } from "@/service/lists"
+import { useLogin } from "./login"
 
 const ServerTag = "server"
 
@@ -9,8 +13,9 @@ export const DefaultMediaServers = [new UnknownTag([ServerTag, "https://nostr.do
 
 export function useMediaServerList() {
   const login = useLogin()
+  const { run, dialog } = useListChange()
 
-  let servers = login?.state?.getList(EventKind.BlossomServerList) ?? []
+  let servers = getList(login, EventKind.BlossomServerList)
   if (servers.length === 0) {
     servers = DefaultMediaServers
   }
@@ -19,24 +24,28 @@ export function useMediaServerList() {
     .filter(a => a[0] === ServerTag)
     .map(a => a[1])
   const urlKey = urls.join(",")
+  const list = useMemo(() => urls, [urlKey])
 
-  return useMemo(
-    () => ({
-      servers: urls,
-      addServer: async (s: string) => {
-        const pub = login?.publisher()
-        if (!pub) return
+  async function change(present: boolean, server: string) {
+    const url = sanitizeRelayUrl(server)
+    if (!url) return
+    await run(
+      account =>
+        publishListChange({
+          ...account,
+          kind: EventKind.BlossomServerList,
+          tag: [ServerTag, url],
+          present,
+          same: t => t[0] === ServerTag && sanitizeRelayUrl(t[1]) === url,
+        }),
+      present && newListPrompt,
+    )
+  }
 
-        const u = sanitizeRelayUrl(s)
-        if (!u) return
-        login?.state?.addToList(EventKind.BlossomServerList, new UnknownTag([ServerTag, u]), true)
-      },
-      removeServer: async (s: string) => {
-        const u = sanitizeRelayUrl(s)
-        if (!u) return
-        login?.state?.removeFromList(EventKind.BlossomServerList, new UnknownTag([ServerTag, u]), true)
-      },
-    }),
-    [urlKey, login?.pubkey],
-  )
+  return {
+    servers: list,
+    addServer: (server: string) => change(true, server),
+    removeServer: (server: string) => change(false, server),
+    dialog,
+  }
 }

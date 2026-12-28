@@ -5,10 +5,13 @@ import { FormattedMessage } from "react-intl"
 import { useLogin } from "@/hooks/login"
 import useEmoji from "@/hooks/emoji"
 import { safeMediaUrl } from "@/utils"
+import { publishListChange } from "@/service/lists"
 import { DefaultButton, WarningButton } from "./buttons"
+import { newListPrompt, useListChange } from "./list-change"
 
 export function EmojiPack({ ev }: { ev: NostrEvent }) {
   const login = useLogin()
+  const { run, dialog } = useListChange()
   const link = NostrLink.fromEvent(ev)
   const name = link.id
   const emojis = useEmoji(login?.pubkey)
@@ -16,11 +19,12 @@ export function EmojiPack({ ev }: { ev: NostrEvent }) {
   const emoji = ev.tags.filter(e => e.at(0) === "emoji")
 
   async function toggleEmojiPack() {
-    if (isUsed) {
-      await login?.state?.removeFromList(EventKind.EmojisList, link, true)
-    } else {
-      await login?.state?.addToList(EventKind.EmojisList, link, true)
-    }
+    const tag = link.toEventTag()
+    if (!tag) return
+    await run(
+      account => publishListChange({ ...account, kind: EventKind.EmojisList, tag, present: !isUsed }),
+      !isUsed && newListPrompt,
+    )
   }
 
   return (
@@ -38,6 +42,7 @@ export function EmojiPack({ ev }: { ev: NostrEvent }) {
             </DefaultButton>
           ))}
       </div>
+      {dialog}
       <div className="emoji-pack-emojis">
         {emoji.map(e => {
           const [, name, image] = e
