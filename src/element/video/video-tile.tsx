@@ -2,7 +2,7 @@ import { type NostrEvent, NostrLink } from "@snort/system"
 import { useUserProfile } from "@snort/system-react"
 import { Link } from "react-router"
 import classNames from "classnames"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import useImgProxy from "@/hooks/img-proxy"
 import { getHost, profileLink, safeMediaUrl } from "@/utils"
@@ -22,12 +22,14 @@ export function VideoTile({
   showAvatar = true,
   style,
   className,
+  badge,
 }: {
   ev: NostrEvent
   showAuthor?: boolean
   showAvatar?: boolean
   style: "list" | "grid"
   className?: string
+  badge?: ReactNode
 }) {
   const video = VideoInfo.parse(ev)
   const host = getHost(ev)
@@ -107,6 +109,7 @@ export function VideoTile({
               )}
             </span>
           )}
+          {badge && <span className="text-[13px] font-semibold text-primary">{badge}</span>}
         </div>
       </div>
     </div>

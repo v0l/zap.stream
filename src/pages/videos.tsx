@@ -1,6 +1,7 @@
 import { OLD_VIDEO_KIND, VIDEO_KIND } from "@/const"
 import VideoGrid from "@/element/video-grid"
-import { findTag, getHost } from "@/utils"
+import { getHost } from "@/utils"
+import { listVideos } from "@/element/video/video-list"
 import { RequestBuilder } from "@snort/system"
 import { useRequestBuilder } from "@snort/system-react"
 import { FormattedMessage } from "react-intl"
@@ -22,16 +23,7 @@ export function VideosPage() {
 
   const videos = useRequestBuilder(rb)
 
-  const sorted = videos
-    .filter(a => {
-      const host = getHost(a)
-      return !muted.has(host)
-    })
-    .sort((a, b) => {
-      const pubA = findTag(a, "published_at") ?? a.created_at
-      const pubB = findTag(b, "published_at") ?? b.created_at
-      return Number(pubA) > Number(pubB) ? -1 : 1
-    })
+  const sorted = listVideos(videos, muted)
 
   const subscriptionVideos = sorted.filter(a => {
     const host = getHost(a)
