@@ -27,12 +27,13 @@ import { DashboardGoLiveCard } from "./go-live-card"
 import { DashboardSettingsButton } from "./button-settings"
 import { DashboardLiveStreamInfo } from "./live-stream-info"
 import { DashboardHeader } from "./header"
+import { DashboardStreamPicker } from "./stream-picker"
 import { DashboardWalletCard } from "./account-card"
 const StreamSummary = lazy(() => import("@/element/summary-chart"))
 
-export default function DashboardForLink() {
+export default function DashboardForLink({ onSelectStream }: { onSelectStream: (stream: string) => void }) {
   const navigate = useNavigate()
-  const { event: streamEvent, info: streamInfo, link: eventLink } = useStream()
+  const { event: streamEvent, info: streamInfo, link: eventLink, liveStreams } = useStream()
 
   const location = useLocation()
   const system = useContext(SnortContext)
@@ -146,7 +147,13 @@ export default function DashboardForLink() {
       />
 
       {isLive && eventLink && (
-        <div className="grid gap-5 min-h-0 flex-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_380px]">
+        <DashboardStreamPicker streams={liveStreams} current={eventLink.tagKey} onSelect={onSelectStream} />
+      )}
+
+      {isLive && eventLink && (
+        <div
+          key={eventLink.tagKey}
+          className="grid gap-5 min-h-0 flex-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_380px]">
           <div className="flex flex-col gap-5 min-h-0 xl:overflow-y-auto scrollbar-hidden [&>*]:shrink-0">
             {isMyManual ? (
               <DashboardCard flush>

@@ -3,7 +3,7 @@ import { useLogin } from "@/hooks/login"
 import { NostrPrefix } from "@snort/shared"
 import { NostrLink } from "@snort/system"
 import { useStreamLinkState } from "@/hooks/stream-link"
-import { Suspense, lazy, useMemo } from "react"
+import { Suspense, lazy, useMemo, useState } from "react"
 import { useParams } from "react-router"
 import { FormattedMessage } from "react-intl"
 
@@ -18,6 +18,19 @@ export default function DashboardPage() {
     [login?.pubkey],
   )
   const link = id ? resolved.link : own
+  const storageKey = `dashboard-stream:${link?.id}`
+  const [choice, setChoice] = useState<{ storageKey: string; stream: string }>()
+  const selected =
+    choice?.storageKey === storageKey
+      ? choice.stream
+      : typeof localStorage === "undefined"
+        ? undefined
+        : (localStorage.getItem(storageKey) ?? undefined)
+
+  function selectStream(stream: string) {
+    localStorage.setItem(storageKey, stream)
+    setChoice({ storageKey, stream })
+  }
 
   if (id && resolved.notFound)
     return (
@@ -35,8 +48,8 @@ export default function DashboardPage() {
 
   return (
     <Suspense>
-      <StreamContextProvider link={link}>
-        <DashboardForLink />
+      <StreamContextProvider link={link} selected={selected}>
+        <DashboardForLink onSelectStream={selectStream} />
       </StreamContextProvider>
     </Suspense>
   )

@@ -3,7 +3,7 @@ import { EventKind, type NostrEvent, NostrLink, RequestBuilder, type TaggedNostr
 import { useEventReactions, useRequestBuilder } from "@snort/system-react"
 import { type ReactNode, createContext, useContext, useMemo, useState } from "react"
 import { LIVE_STREAM_CHAT, LIVE_STREAM_CLIP, LIVE_STREAM_RAID } from "@/const"
-import { useCurrentStreamFeed } from "@/hooks/current-stream-feed"
+import { useHostStreamsFeed } from "@/hooks/current-stream-feed"
 import { useZapGoal } from "@/hooks/goals"
 import { repliesTo, zapReceiptsFor } from "@/hooks/zaps"
 import { type StreamInfo, extractStreamInfo } from "@/utils"
@@ -13,6 +13,7 @@ interface StreamState {
   event?: NostrEvent
   goal?: NostrEvent
   relays: string[]
+  liveStreams: Array<TaggedNostrEvent>
   showDetails: boolean
   info?: StreamInfo
   feed: Array<TaggedNostrEvent>
@@ -26,14 +27,17 @@ export function StreamContextProvider({
   children,
   link,
   evPreload,
+  selected,
 }: {
   children?: ReactNode
   link: NostrLink
   evPreload?: TaggedNostrEvent
+  selected?: string
 }) {
-  const event = useCurrentStreamFeed(link, true, evPreload)
+  const { event, live: liveStreams } = useHostStreamsFeed(link, true, evPreload, selected)
   const [state, setState] = useState<StreamState>({
     link,
+    liveStreams: [],
     showDetails: false,
     relays: link.relays ?? [],
     feed: [],
@@ -73,7 +77,7 @@ export function StreamContextProvider({
   const goalLink = useMemo(() => (goal ? NostrLink.fromEvent(goal) : null), [goal?.id])
 
   const rb = useMemo(() => {
-    const rb = new RequestBuilder(`stream:${link.tagKey}`)
+    const rb = new RequestBuilder(`stream:${(eventLink ?? link).tagKey}`)
     rb.withOptions({
       leaveOpen: true,
     })
@@ -119,6 +123,7 @@ export function StreamContextProvider({
     event,
     goal,
     relays,
+    liveStreams,
     feed,
     info,
     reactions,

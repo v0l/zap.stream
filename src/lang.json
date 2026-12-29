@@ -696,6 +696,9 @@
   "Uo/DWG": {
     "defaultMessage": "About too long"
   },
+  "V9spK5": {
+    "defaultMessage": "Live streams ({n})"
+  },
   "VA/Z1S": {
     "defaultMessage": "Hide"
   },
@@ -947,6 +950,9 @@
   },
   "ep/VJG": {
     "defaultMessage": "Add a destination"
+  },
+  "euQNeK": {
+    "defaultMessage": "Untitled stream"
   },
   "f0IZP8": {
     "defaultMessage": "Stream keys"
