@@ -153,7 +153,8 @@ export default function DashboardForLink({ onSelectStream }: { onSelectStream: (
       {isLive && eventLink && (
         <div
           key={eventLink.tagKey}
-          className="grid gap-5 min-h-0 flex-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_380px]">
+          className="grid gap-5 min-h-0 flex-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_380px]"
+        >
           <div className="flex flex-col gap-5 min-h-0 xl:overflow-y-auto scrollbar-hidden [&>*]:shrink-0">
             {isMyManual ? (
               <DashboardCard flush>
