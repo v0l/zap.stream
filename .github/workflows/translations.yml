@@ -16,24 +16,37 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      CROWDIN_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
     steps:
+      - name: Check Crowdin token
+        if: env.CROWDIN_TOKEN == ''
+        run: echo "::warning::CROWDIN_TOKEN secret is not set, translations were not synced"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.CROWDIN_TOKEN != ''
         with:
           token: ${{ secrets.GH_PAT || github.token }}
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: env.CROWDIN_TOKEN != ''
 
       - run: bun install
+        if: env.CROWDIN_TOKEN != ''
 
       - name: Upload sources
-        run: npx -y @crowdin/cli@5.5.0 upload sources -b main -T ${{ secrets.CROWDIN_TOKEN }}
+        if: env.CROWDIN_TOKEN != ''
+        run: npx -y @crowdin/cli@5.5.0 upload sources -b main -T "$CROWDIN_TOKEN"
 
       - name: Pull translations
-        run: npx -y @crowdin/cli@5.5.0 pull -b main -T ${{ secrets.CROWDIN_TOKEN }}
+        if: env.CROWDIN_TOKEN != ''
+        run: npx -y @crowdin/cli@5.5.0 pull -b main -T "$CROWDIN_TOKEN"
 
       - run: bun biome lint --write .
+        if: env.CROWDIN_TOKEN != ''
 
       - name: Commit and push
+        if: env.CROWDIN_TOKEN != ''
         run: |
           git config user.email "ci@v0l.io"
           git config user.name "CI"
